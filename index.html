@@ -31,8 +31,7 @@
           </div>
           <p class="text-xs text-emerald-100 flex flex-wrap items-center gap-2 mt-0.5">
             <span id="dot-sync" class="inline-block w-2 h-2 rounded-full bg-amber-300"></span>
-            <span id="status-sync">Modo local (clique em Sincronizar)</span>
-            <span>• Família: <strong id="header-family-code">IFMS-0000</strong></span>
+            <span id="status-sync">Clique em "Tempo Real" para conectar</span>
           </p>
         </div>
       </div>
@@ -61,7 +60,7 @@
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 hover:bg-emerald-50 shadow-sm transition flex items-center gap-1.5"
         >
           <span>🔄</span>
-          <span>Tempo Real</span>
+          <span id="texto-btn-sync">Tempo Real</span>
         </button>
       </div>
     </div>
@@ -98,7 +97,7 @@
   <div class="max-w-5xl mx-auto px-4 mt-4">
     <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <span>
-        🔒 <strong>Sem senhas:</strong> Vocês não precisam criar login nem salvar senhas aqui. Nunca anote a senha do SUAP/IFMS nas observações.
+        🔒 <strong>Acesso Restrito à Família:</strong> Sincronizado exclusivamente entre os e-mails autorizados no Firebase. Nunca anote a senha do SUAP nas observações.
       </span>
       <span class="text-emerald-700 font-medium">Meta IFMS: 6,0 (24,0 anual / 12,0 semestral)</span>
     </div>
@@ -111,32 +110,32 @@
   <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 my-8">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-800">🔄 Sincronização em Tempo Real</h2>
+        <h2 class="text-lg font-bold text-slate-800">🔄 Conexão em Tempo Real (Firebase)</h2>
         <button onclick="fecharModalSync()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
       <div id="box-status-nuvem" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
-        <p class="font-bold text-slate-800" id="modal-cloud-title">Status da Nuvem: Desconectado</p>
+        <p class="font-bold text-slate-800" id="modal-cloud-title">Status: Aguardando configuração</p>
         <p class="text-slate-600" id="modal-cloud-desc">
-          Cole abaixo o conteúdo do seu arquivo <strong>firebase-config.js</strong> do GitHub para ativar a atualização automática entre os dois celulares.
+          Siga os passos abaixo uma única vez em cada aparelho. Depois o celular mantém conectado sozinho.
         </p>
       </div>
 
-      <!-- Passo A: Conectar Firebase -->
-      <div class="space-y-2">
-        <label class="block text-xs font-bold text-slate-700 uppercase">1. Configurar Nuvem (cole seu firebase-config.js):</label>
+      <!-- Passo 1: Configuração do Projeto Firebase -->
+      <div id="secao-fb-config" class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700 uppercase">1. Colar chaves do arquivo firebase-config.js:</label>
         <textarea
           id="input-fb-config"
-          rows="4"
-          placeholder='Cole aqui o texto do seu arquivo firebase-config.js (ex: const firebaseConfig = { apiKey: "...", projectId: "..." };)'
+          rows="3"
+          placeholder='Cole aqui o conteúdo do seu arquivo firebase-config.js do GitHub...'
           class="w-full p-2.5 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
         ></textarea>
         <div class="flex gap-2">
           <button
             onclick="salvarConfigFirebase()"
-            class="flex-1 py-2 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
+            class="flex-1 py-2 px-4 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition"
           >
-            ☁️ Conectar Tempo Real
+            Salvar Chaves do Projeto
           </button>
           <button
             onclick="desconectarFirebase()"
@@ -147,33 +146,71 @@
         </div>
       </div>
 
-      <!-- Passo B: Código da Família & Link Mágico para o Filho -->
+      <!-- Passo 2: Entrar com o E-mail da Mãe ou do Filho -->
       <div class="space-y-2.5 pt-3 border-t border-slate-200">
-        <label class="block text-xs font-bold text-slate-700 uppercase">2. Conectar o Celular do Filho (Link Mágico):</label>
-        <div class="flex items-center gap-2">
-          <input
-            id="input-family-code"
-            type="text"
-            class="flex-1 px-3 py-2 text-xs font-bold uppercase border border-slate-300 rounded-xl"
-            placeholder="IFMS-XXXX"
-          />
-          <button
-            onclick="alterarCodigoFamilia()"
-            class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl"
-          >
-            Usar Código
+        <label class="block text-xs font-bold text-slate-700 uppercase">2. Entrar com E-mail da Família:</label>
+
+        <div id="box-usuario-logado" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">✅ Conectado em tempo real!</p>
+            <p id="email-usuario-logado" class="text-[11px]"></p>
+          </div>
+          <button onclick="sairContaFirebase()" class="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-lg font-semibold hover:bg-emerald-100">
+            Sair
           </button>
         </div>
 
+        <form id="form-login-familia" onsubmit="entrarComEmailSenha(event)" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Escolha quem está usando este celular:</label>
+            <select
+              id="select-email-rapido"
+              onchange="preencherEmailSelecionado()"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"
+            >
+              <option value="eracilianebrito@gmail.com">Mãe (eracilianebrito@gmail.com)</option>
+              <option value="jose.fernandes3@estudante.ifms.edu.br">Filho (jose.fernandes3@estudante.ifms.edu.br)</option>
+              <option value="">Outro e-mail...</option>
+            </select>
+          </div>
+
+          <input
+            id="inp-login-email"
+            type="email"
+            value="eracilianebrito@gmail.com"
+            placeholder="E-mail cadastrado no Firebase"
+            required
+            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"
+          />
+
+          <input
+            id="inp-login-senha"
+            type="password"
+            placeholder="Senha cadastrada no Firebase Authentication"
+            required
+            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"
+          />
+
+          <button
+            type="submit"
+            class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
+          >
+            ☁️ Entrar e Sincronizar em Tempo Real
+          </button>
+        </form>
+      </div>
+
+      <!-- Passo 3: Enviar Link Pronto no WhatsApp -->
+      <div class="space-y-2 pt-3 border-t border-slate-200">
         <button
-          onclick="enviarLinkMagicoWhatsApp()"
+          onclick="enviarLinkConfigWhatsApp()"
           class="w-full py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2"
         >
           <span>💬</span>
-          <span>Enviar Link Mágico no WhatsApp do Meu Filho</span>
+          <span>Enviar Link já Configurado para o WhatsApp do Filho</span>
         </button>
         <p class="text-[11px] text-slate-500">
-          Ao tocar no link enviado no WhatsApp, o celular do seu filho já abre conectado na mesma família em tempo real, sem precisar configurar nada.
+          O link já leva as chaves do Firebase configuradas; no celular dele, basta selecionar o e-mail dele e digitar a senha uma única vez.
         </p>
       </div>
     </div>
@@ -187,7 +224,7 @@
         <button onclick="fecharModalInstalar()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <p class="text-xs text-slate-600">
-        Você pode instalar o <strong>EstudoEmDia</strong> como um aplicativo normal na tela inicial do celular (sem ocupar memória da loja):
+        Instale o <strong>EstudoEmDia</strong> como um aplicativo normal na tela inicial do celular:
       </p>
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
         <p class="font-bold">🤖 No Android (Chrome):</p>
@@ -206,24 +243,9 @@
   </div>
 
   <script>
-    // =========================================================================
-    // OPCIONAL: Se quiser deixar seu Firebase fixo no código, cole os campos
-    // do seu firebase-config.js dentro das chaves abaixo:
-    // =========================================================================
-    const FIREBASE_CONFIG_FIXO = null;
-    /* Exemplo:
-    const FIREBASE_CONFIG_FIXO = {
-      apiKey: "SUA_API_KEY",
-      authDomain: "seu-projeto.firebaseapp.com",
-      projectId: "seu-projeto",
-      storageBucket: "seu-projeto.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
-    };
-    */
-
-    const STORAGE_KEY = 'estudo_em_dia_ifms_realtime_v2';
-    const FB_CONFIG_KEY = 'estudo_em_dia_fb_config_v2';
+    const STORAGE_KEY = 'estudo_em_dia_ifms_realtime_v3';
+    const FB_CONFIG_KEY = 'estudo_em_dia_fb_config_v3';
+    const DOC_FAMILIA_ID = 'boletim_ifms_mae_filho';
 
     const DIAS_SEMANA = [
       { id: 'seg', nome: 'Segunda-feira', curto: 'Seg', dayIndex: 1 },
@@ -243,15 +265,6 @@
       { bg: 'bg-purple-100', text: 'text-purple-800' },
     ];
 
-    function gerarCodigoFamilia() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return 'IFMS-' + code;
-    }
-
     function getHojeISO(offsetDias = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDias);
@@ -262,7 +275,6 @@
     }
 
     const DADOS_INICIAIS = {
-      familyCode: gerarCodigoFamilia(),
       updatedAt: new Date().toISOString(),
       materias: [
         { id: 'mat-1', nome: 'Matemática', regime: 'anual', notas: ['7.5', '6.0', '', ''], corIndex: 0 },
@@ -315,6 +327,7 @@
     let db = null;
     let unsubscribeSnapshot = null;
     let nuvemConectada = false;
+    let usuarioAtual = null;
     let deferredPrompt = null;
 
     // Registrar Service Worker para permitir "Baixar App" (PWA)
@@ -324,12 +337,9 @@
       });
     }
 
-    // Capturar evento de instalação PWA no Android / Chrome / Edge
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      const btnText = document.getElementById('texto-instalar');
-      if (btnText) btnText.textContent = 'Baixar App';
     });
 
     window.addEventListener('appinstalled', () => {
@@ -342,10 +352,7 @@
     function baixarAplicativo() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choice) => {
-          if (choice.outcome === 'accepted') {
-            mostrarAviso('Instalando aplicativo no seu aparelho...');
-          }
+        deferredPrompt.userChoice.then(() => {
           deferredPrompt = null;
         });
       } else {
@@ -357,26 +364,23 @@
       document.getElementById('modal-instalar').classList.add('hidden');
     }
 
-    // Verificar se abriu via Link Mágico do WhatsApp (#connect=...)
-    function processarLinkMagico() {
+    // Receber chaves do Firebase automaticamente via Link do WhatsApp
+    function processarLinkConfig() {
       try {
         const hash = window.location.hash;
-        if (hash && hash.startsWith('#connect=')) {
-          const encoded = hash.replace('#connect=', '');
-          const payload = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-          if (payload.fbConfig) {
-            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(payload.fbConfig));
+        if (hash && hash.startsWith('#cfg=')) {
+          const encoded = hash.replace('#cfg=', '');
+          const fbConfig = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (fbConfig && fbConfig.apiKey) {
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+            window.history.replaceState(null, '', window.location.pathname);
+            setTimeout(() => {
+              abrirModalSync();
+              mostrarAviso('Projeto conectado! Agora selecione seu e-mail e digite a senha para sincronizar.');
+            }, 500);
           }
-          if (payload.familyCode) {
-            dados.familyCode = payload.familyCode;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
-          }
-          window.history.replaceState(null, '', window.location.pathname);
-          setTimeout(() => mostrarAviso(`Conectado à família ${payload.familyCode} em tempo real!`), 600);
         }
-      } catch (e) {
-        console.error('Erro ao ler link mágico:', e);
-      }
+      } catch (e) {}
     }
 
     function carregarDados() {
@@ -388,7 +392,6 @@
     }
 
     function obterFirebaseConfigAtiva() {
-      if (FIREBASE_CONFIG_FIXO && FIREBASE_CONFIG_FIXO.apiKey) return FIREBASE_CONFIG_FIXO;
       try {
         const salvo = localStorage.getItem(FB_CONFIG_KEY);
         if (salvo) return JSON.parse(salvo);
@@ -400,19 +403,22 @@
       nuvemConectada = conectado;
       const dot = document.getElementById('dot-sync');
       const txt = document.getElementById('status-sync');
+      const btnSync = document.getElementById('texto-btn-sync');
       if (conectado) {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse';
-        txt.textContent = mensagem || 'Tempo real ativo (Nuvem)';
+        txt.textContent = mensagem || 'Tempo real ativo';
+        if (btnSync) btnSync.textContent = 'Conectado';
       } else {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-300';
-        txt.textContent = mensagem || 'Modo local (clique em Tempo Real)';
+        txt.textContent = mensagem || 'Clique em "Tempo Real" para entrar';
+        if (btnSync) btnSync.textContent = 'Tempo Real';
       }
     }
 
-    async function iniciarFirebaseTempoReal() {
+    function iniciarFirebase() {
       const cfg = obterFirebaseConfigAtiva();
       if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        atualizarStatusNuvemUI(false, 'Modo local (clique em Tempo Real)');
+        atualizarStatusNuvemUI(false, 'Clique em "Tempo Real" para configurar');
         return;
       }
 
@@ -422,30 +428,32 @@
         }
         db = firebase.firestore();
 
-        // Tenta login anônimo silencioso caso as regras do Firestore exijam autenticação
-        try {
-          await firebase.auth().signInAnonymously();
-        } catch (authErr) {
-          // Segue normalmente se autenticação anônima não estiver habilitada
-        }
-
-        conectarSalaFamilia(dados.familyCode);
+        firebase.auth().onAuthStateChanged((user) => {
+          usuarioAtual = user;
+          atualizarInterfaceModalSync();
+          if (user) {
+            conectarDocumentoFamilia();
+          } else {
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+            atualizarStatusNuvemUI(false, 'Faça login em "Tempo Real" para sincronizar');
+          }
+        });
       } catch (err) {
         console.error('Erro Firebase:', err);
-        atualizarStatusNuvemUI(false, 'Erro na config do Firebase');
+        atualizarStatusNuvemUI(false, 'Erro nas chaves do Firebase');
       }
     }
 
-    function conectarSalaFamilia(codigo) {
-      if (!db || !codigo) return;
+    function conectarDocumentoFamilia() {
+      if (!db || !usuarioAtual) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
 
-      const docRef = db.collection('estudo_em_dia_familias').doc(codigo);
-      atualizarStatusNuvemUI(true, 'Conectando à nuvem...');
+      const docRef = db.collection('estudo_em_dia_familias').doc(DOC_FAMILIA_ID);
+      atualizarStatusNuvemUI(true, 'Sincronizando...');
 
       unsubscribeSnapshot = docRef.onSnapshot(
         (doc) => {
-          atualizarStatusNuvemUI(true, 'Tempo real ativo');
+          atualizarStatusNuvemUI(true, `Tempo real ativo (${usuarioAtual.email})`);
           if (doc.exists) {
             const remoto = doc.data();
             if (remoto && remoto.updatedAt && remoto.updatedAt !== dados.updatedAt) {
@@ -454,14 +462,13 @@
               render();
             }
           } else {
-            // Cria o registro inicial na nuvem para esta família
             docRef.set(dados).catch((e) => console.error(e));
           }
         },
         (error) => {
-          console.error('Erro onSnapshot:', error);
-          atualizarStatusNuvemUI(false, 'Verifique regras do Firestore');
-          mostrarAviso('Aviso: Libere leitura/escrita no Firestore Rules ou ative Login Anônimo no Firebase.');
+          console.error('Erro Firestore:', error);
+          atualizarStatusNuvemUI(false, 'Sem permissão nas Regras do Firestore');
+          mostrarAviso('Atualize as Regras do Firestore no painel do Firebase (Passo 1) para liberar estudo_em_dia_familias.');
         }
       );
     }
@@ -483,51 +490,108 @@
       const raw = document.getElementById('input-fb-config').value.trim();
       const parsed = extrairFirebaseConfig(raw);
       if (!parsed) {
-        mostrarAviso('Não encontrei apiKey e projectId. Cole o texto completo do firebase-config.js.');
+        mostrarAviso('Cole o texto completo do seu arquivo firebase-config.js.');
         return;
       }
       localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
       document.getElementById('input-fb-config').value = '';
-      iniciarFirebaseTempoReal();
-      fecharModalSync();
-      mostrarAviso('Firebase conectado! Agora tudo sincroniza em tempo real.');
+      iniciarFirebase();
+      atualizarInterfaceModalSync();
+      mostrarAviso('Chaves salvas! Agora entre com seu e-mail e senha no Passo 2 abaixo.');
     }
 
     function desconectarFirebase() {
       localStorage.removeItem(FB_CONFIG_KEY);
       if (unsubscribeSnapshot) unsubscribeSnapshot();
-      atualizarStatusNuvemUI(false, 'Modo local (clique em Tempo Real)');
-      mostrarAviso('Configuração da nuvem removida deste aparelho.');
+      atualizarStatusNuvemUI(false, 'Configuração removida');
+      atualizarInterfaceModalSync();
     }
 
-    function alterarCodigoFamilia() {
-      const novoCod = document.getElementById('input-family-code').value.trim().toUpperCase();
-      if (!novoCod) return;
-      dados.familyCode = novoCod;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
-      render();
-      if (db) {
-        conectarSalaFamilia(novoCod);
-        mostrarAviso(`Conectado à família ${novoCod}!`);
-      } else {
-        mostrarAviso(`Código alterado para ${novoCod}. Conecte o Firebase no passo 1 para sincronizar.`);
+    function preencherEmailSelecionado() {
+      const sel = document.getElementById('select-email-rapido').value;
+      if (sel) {
+        document.getElementById('inp-login-email').value = sel;
       }
     }
 
-    function enviarLinkMagicoWhatsApp() {
+    async function entrarComEmailSenha(e) {
+      e.preventDefault();
       const cfg = obterFirebaseConfigAtiva();
-      const payload = {
-        familyCode: dados.familyCode,
-        fbConfig: cfg,
-      };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const baseUrl = window.location.origin + window.location.pathname;
-      const linkMagico = `${baseUrl}#connect=${encoded}`;
+      if (!cfg) {
+        mostrarAviso('Primeiro cole as chaves do seu firebase-config.js no Passo 1 acima.');
+        return;
+      }
+      if (!firebase.apps.length) {
+        firebase.initializeApp(cfg);
+      }
 
+      const email = document.getElementById('inp-login-email').value.trim();
+      const senha = document.getElementById('inp-login-senha').value;
+
+      try {
+        await firebase.auth().signInWithEmailAndPassword(email, senha);
+        document.getElementById('inp-login-senha').value = '';
+        fecharModalSync();
+        mostrarAviso('Conectado em tempo real! O celular já salvou seu acesso.');
+      } catch (err) {
+        console.error(err);
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          mostrarAviso('E-mail ou senha incorretos. Verifique a senha cadastrada no Firebase Authentication.');
+        } else {
+          mostrarAviso('Erro ao entrar: ' + err.message);
+        }
+      }
+    }
+
+    async function sairContaFirebase() {
+      if (firebase.apps.length) {
+        await firebase.auth().signOut();
+      }
+      atualizarInterfaceModalSync();
+      mostrarAviso('Desconectado deste aparelho.');
+    }
+
+    function enviarLinkConfigWhatsApp() {
+      const cfg = obterFirebaseConfigAtiva();
+      if (!cfg) {
+        mostrarAviso('Primeiro salve as chaves do firebase-config.js no Passo 1.');
+        return;
+      }
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const link = `${baseUrl}#cfg=${encoded}`;
       const texto = encodeURIComponent(
-        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\n\nClique no link abaixo para abrir nosso controle de notas e provas já conectado em tempo real:\n\n${linkMagico}`
+        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\n\nAbra este link no seu celular, escolha o seu e-mail do IFMS e digite sua senha para acompanhar notas e provas em tempo real:\n\n${link}`
       );
       window.open(`https://wa.me/?text=${texto}`, '_blank');
+    }
+
+    function atualizarInterfaceModalSync() {
+      const cfg = obterFirebaseConfigAtiva();
+      const titleEl = document.getElementById('modal-cloud-title');
+      const descEl = document.getElementById('modal-cloud-desc');
+      const boxLogado = document.getElementById('box-usuario-logado');
+      const formLogin = document.getElementById('form-login-familia');
+      const emailLogadoEl = document.getElementById('email-usuario-logado');
+
+      if (cfg && cfg.projectId) {
+        titleEl.textContent = `✅ Projeto Firebase Salvo (${cfg.projectId})`;
+        descEl.textContent = usuarioAtual
+          ? 'Sincronização em tempo real ativa entre mãe e filho.'
+          : 'Agora entre com o e-mail e a senha cadastrados no Firebase abaixo.';
+      } else {
+        titleEl.textContent = '⚠️ Passo 1 Pendente';
+        descEl.textContent = 'Cole abaixo o conteúdo do seu arquivo firebase-config.js do GitHub.';
+      }
+
+      if (usuarioAtual) {
+        boxLogado.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+        emailLogadoEl.textContent = usuarioAtual.email;
+      } else {
+        boxLogado.classList.add('hidden');
+        formLogin.classList.remove('hidden');
+      }
     }
 
     function salvarDados(reRender = true) {
@@ -536,15 +600,15 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
       } catch (e) {}
 
-      if (db && nuvemConectada) {
+      if (db && usuarioAtual) {
         document.getElementById('status-sync').textContent = 'Salvando na nuvem...';
         db.collection('estudo_em_dia_familias')
-          .doc(dados.familyCode)
+          .doc(DOC_FAMILIA_ID)
           .set(dados)
           .then(() => {
-            document.getElementById('status-sync').textContent = 'Tempo real ativo';
+            document.getElementById('status-sync').textContent = `Tempo real ativo (${usuarioAtual.email})`;
           })
-          .catch((e) => console.error('Erro ao enviar para nuvem:', e));
+          .catch((e) => console.error('Erro ao salvar na nuvem:', e));
       }
 
       if (reRender) render();
@@ -565,7 +629,7 @@
       document.getElementById('feedback-texto').textContent = texto;
       banner.classList.remove('hidden');
       if (feedbackTimer) clearTimeout(feedbackTimer);
-      feedbackTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
+      feedbackTimer = setTimeout(() => banner.classList.add('hidden'), 4500);
     }
 
     function fecharAviso() {
@@ -815,17 +879,7 @@
     }
 
     function abrirModalSync() {
-      document.getElementById('input-family-code').value = dados.familyCode;
-      const cfg = obterFirebaseConfigAtiva();
-      const titleEl = document.getElementById('modal-cloud-title');
-      const descEl = document.getElementById('modal-cloud-desc');
-      if (cfg && cfg.projectId) {
-        titleEl.textContent = `✅ Nuvem Conectada (Projeto: ${cfg.projectId})`;
-        descEl.textContent = 'Qualquer alteração feita neste celular aparece na hora no celular do seu filho.';
-      } else {
-        titleEl.textContent = '⚠️ Nuvem Ainda Não Conectada';
-        descEl.textContent = 'Cole abaixo o texto do seu arquivo firebase-config.js do GitHub para ativar o tempo real.';
-      }
+      atualizarInterfaceModalSync();
       document.getElementById('modal-sync').classList.remove('hidden');
     }
 
@@ -834,7 +888,6 @@
     }
 
     function render() {
-      document.getElementById('header-family-code').textContent = dados.familyCode;
       atualizarBotaoNotif();
 
       const pendentes = dados.avaliacoes.filter((a) => !a.concluida).sort((a, b) => a.data.localeCompare(b.data));
@@ -1337,9 +1390,9 @@
     }
 
     // Inicialização
-    processarLinkMagico();
+    processarLinkConfig();
     render();
-    iniciarFirebaseTempoReal();
+    iniciarFirebase();
   </script>
 </body>
 </html>
