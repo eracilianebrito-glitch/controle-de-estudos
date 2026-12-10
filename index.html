@@ -1,27 +1,1088 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Caderno de Estudos</title><link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f4e46"><link rel="apple-touch-icon" href="icon-192.png">
-<style>
-:root{--fundo:#eef3f1;--papel:#fff;--tinta:#17302b;--verde:#1f4e46;--marca:#ffd84d}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--fundo);color:var(--tinta)}
-header{background:var(--verde);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:1.25rem;margin:0}main{max-width:620px;margin:auto;padding:16px}
-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
-button{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--verde);color:#fff}
-nav button{background:var(--papel);color:var(--tinta);white-space:nowrap}
-nav button.on{background:var(--marca);font-weight:700}
-input,select,textarea{font:inherit;width:100%;padding:10px;margin:4px 0 10px;border:1px solid #b9cbc6;border-radius:8px;background:#fff}
-form,.item,#resumo{background:var(--papel);border-radius:10px;padding:14px;margin:10px 0}
-.item{display:flex;justify-content:space-between;gap:10px}.item.perto{border-left:6px solid var(--marca)}
-.item small{display:block}.item button{background:none;color:#a33;align-self:start}
-[hidden]{display:none!important}
-</style></head><body>
-<header><h1>Caderno de Estudos</h1><div id="topo" hidden><button id="avisar">Ativar avisos</button> <button id="sair">Sair</button></div></header>
-<main>
-<form id="login" hidden><label>E-mail<input id="email" type="email" required></label>
-<label>Senha<input id="senha" type="password" required></label><button>Entrar</button><p id="erro"></p></form>
-<section id="app" hidden><nav id="abas"></nav><div id="resumo" hidden></div><form id="novo"></form><div id="lista"></div></section>
-</main>
-<script src="firebase-config.js"></script><script type="module" src="app.js"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstudoEmDia — Mãe &amp; Filho (IFMS • Média 6,0)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#065f46" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans pb-16">
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center font-bold text-lg border border-white/25">
+          IF
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">EstudoEmDia — Mãe &amp; Filho</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider bg-emerald-950/40 border border-emerald-300/30 px-2 py-0.5 rounded-full">
+              IFMS • Média 6,0
+            </span>
+          </div>
+          <p class="text-xs text-emerald-100 flex items-center gap-2 mt-0.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span id="status-sync">Salvo e atualizado</span> • Família: <strong id="header-family-code">IFMS-0000</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          onclick="ativarNotificacoes()"
+          id="btn-notif"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 transition flex items-center gap-1.5"
+        >
+          <span>🔔</span>
+          <span id="texto-notif">Ativar Alertas</span>
+        </button>
+
+        <button
+          onclick="abrirModalSync()"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 hover:bg-emerald-50 shadow-sm transition flex items-center gap-1.5"
+        >
+          <span>🔄</span>
+          <span>Sincronizar Mãe &amp; Filho</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <nav class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/15 pt-1" id="nav-tabs">
+      <button data-tab="resumo" onclick="mudarAba('resumo')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+        📊 Visão Geral
+      </button>
+      <button data-tab="notas" onclick="mudarAba('notas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+        🎓 Boletim IFMS (6,0)
+      </button>
+      <button data-tab="provas" onclick="mudarAba('provas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition" id="tab-label-provas">
+        📅 Provas &amp; Trabalhos
+      </button>
+      <button data-tab="horarios" onclick="mudarAba('horarios')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+        🕒 Horário de Aulas
+      </button>
+      <button data-tab="conteudos" onclick="mudarAba('conteudos')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+        ✅ Conteúdos
+      </button>
+    </nav>
+  </header>
+
+  <!-- Banner de Feedback -->
+  <div id="feedback-banner" class="hidden max-w-5xl mx-auto px-4 mt-3">
+    <div class="bg-emerald-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-between">
+      <span id="feedback-texto"></span>
+      <button onclick="fecharAviso()" class="text-emerald-200 hover:text-white font-bold ml-4">✕</button>
+    </div>
+  </div>
+
+  <!-- Aviso de Privacidade -->
+  <div class="max-w-5xl mx-auto px-4 mt-4">
+    <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <span>
+        🔒 <strong>Privacidade:</strong> Este painel não solicita nem armazena senhas. Evite anotar a senha do portal SUAP/IFMS nas observações.
+      </span>
+      <span class="text-emerald-700 font-medium">Meta IFMS: 6,0 por etapa (24,0 anual / 12,0 semestral)</span>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main id="app-content" class="max-w-5xl mx-auto px-4 mt-5 space-y-6"></main>
+
+  <!-- Modal Sincronizar Mãe & Filho -->
+  <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-800">🔄 Sincronizar Celular Mãe &amp; Filho</h2>
+        <button onclick="fecharModalSync()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-1">
+        <p class="font-bold text-sm">Código da Família: <span id="modal-family-code">IFMS-0000</span></p>
+        <p>
+          Nenhum dado exige senha. Para transferir todas as notas do IFMS, provas e horários do seu celular para o celular do seu filho (ou vice-versa), copie o código abaixo e envie pelo WhatsApp.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <p class="text-xs font-bold text-slate-700 uppercase">1. Enviar dados deste celular:</p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            onclick="copiarPacoteSync()"
+            class="flex-1 py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
+          >
+            📋 Copiar Código de Transferência
+          </button>
+          <button
+            onclick="enviarWhatsAppSync()"
+            class="py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition"
+          >
+            💬 Resumo no WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-3 border-t border-slate-200">
+        <p class="text-xs font-bold text-slate-700 uppercase">2. Receber dados do outro celular:</p>
+        <textarea
+          id="input-codigo-importar"
+          rows="3"
+          placeholder="Cole aqui o código de transferência enviado pelo outro celular..."
+          class="w-full p-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
+        ></textarea>
+        <button
+          onclick="importarPacoteSync()"
+          class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition"
+        >
+          📥 Atualizar Dados Neste Aparelho
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'estudo_em_dia_ifms_mae_filho_html_v1';
+
+    const DIAS_SEMANA = [
+      { id: 'seg', nome: 'Segunda-feira', curto: 'Seg', dayIndex: 1 },
+      { id: 'ter', nome: 'Terça-feira', curto: 'Ter', dayIndex: 2 },
+      { id: 'qua', nome: 'Quarta-feira', curto: 'Qua', dayIndex: 3 },
+      { id: 'qui', nome: 'Quinta-feira', curto: 'Qui', dayIndex: 4 },
+      { id: 'sex', nome: 'Sexta-feira', curto: 'Sex', dayIndex: 5 },
+      { id: 'sab', nome: 'Sábado', curto: 'Sáb', dayIndex: 6 },
+    ];
+
+    const CORES_MATERIAS = [
+      { bg: 'bg-emerald-100', text: 'text-emerald-800' },
+      { bg: 'bg-blue-100', text: 'text-blue-800' },
+      { bg: 'bg-indigo-100', text: 'text-indigo-800' },
+      { bg: 'bg-amber-100', text: 'text-amber-800' },
+      { bg: 'bg-rose-100', text: 'text-rose-800' },
+      { bg: 'bg-purple-100', text: 'text-purple-800' },
+    ];
+
+    function gerarCodigoFamilia() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return 'IFMS-' + code;
+    }
+
+    function getHojeISO(offsetDias = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDias);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    const DADOS_INICIAIS = {
+      familyCode: gerarCodigoFamilia(),
+      updatedAt: new Date().toISOString(),
+      materias: [
+        { id: 'mat-1', nome: 'Matemática', regime: 'anual', notas: ['7.5', '6.0', '', ''], corIndex: 0 },
+        { id: 'mat-2', nome: 'Língua Portuguesa', regime: 'anual', notas: ['8.0', '7.0', '', ''], corIndex: 1 },
+        { id: 'mat-3', nome: 'Algoritmos e Programação', regime: 'semestral', notas: ['5.5', ''], corIndex: 2 },
+        { id: 'mat-4', nome: 'Física', regime: 'anual', notas: ['6.0', '5.0', '', ''], corIndex: 3 },
+      ],
+      avaliacoes: [
+        {
+          id: 'av-1',
+          materia: 'Matemática',
+          titulo: 'Prova Bimestral — Funções e Gráficos',
+          tipo: 'Prova',
+          data: getHojeISO(2),
+          horario: '07:30',
+          observacao: 'Revisar lista de exercícios do caderno',
+          concluida: false,
+        },
+        {
+          id: 'av-2',
+          materia: 'Algoritmos e Programação',
+          titulo: 'Entrega de Trabalho Prático (Estruturas de Repetição)',
+          tipo: 'Trabalho',
+          data: getHojeISO(5),
+          horario: '23:59',
+          observacao: 'Enviar arquivo zipado no ambiente virtual',
+          concluida: false,
+        },
+      ],
+      horarios: [
+        { id: 'hor-1', dia: 'seg', inicio: '07:30', fim: '09:10', materia: 'Matemática', sala: 'Sala 104' },
+        { id: 'hor-2', dia: 'seg', inicio: '09:30', fim: '11:10', materia: 'Língua Portuguesa', sala: 'Sala 104' },
+        { id: 'hor-3', dia: 'ter', inicio: '07:30', fim: '09:10', materia: 'Algoritmos e Programação', sala: 'Lab. Info 02' },
+        { id: 'hor-4', dia: 'qua', inicio: '07:30', fim: '09:10', materia: 'Física', sala: 'Lab. Ciências' },
+        { id: 'hor-5', dia: 'qui', inicio: '09:30', fim: '11:10', materia: 'Matemática', sala: 'Sala 104' },
+        { id: 'hor-6', dia: 'sex', inicio: '07:30', fim: '09:10', materia: 'Algoritmos e Programação', sala: 'Lab. Info 02' },
+      ],
+      conteudos: [
+        { id: 'cont-1', materia: 'Matemática', topico: 'Função Afim e Função Quadrática', prioridade: 'Alta', concluido: true },
+        { id: 'cont-2', materia: 'Matemática', topico: 'Resolver 10 questões de inequações', prioridade: 'Alta', concluido: false },
+        { id: 'cont-3', materia: 'Algoritmos e Programação', topico: 'Laços for e while + vetores', prioridade: 'Média', concluido: false },
+        { id: 'cont-4', materia: 'Física', topico: 'Leis de Newton e plano inclinado', prioridade: 'Média', concluido: false },
+      ],
+    };
+
+    let dados = carregarDados();
+    let abaAtiva = 'resumo';
+    let filtroAv = 'pendentes';
+    let feedbackTimer = null;
+
+    function carregarDados() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {
+        console.error(e);
+      }
+      return JSON.parse(JSON.stringify(DADOS_INICIAIS));
+    }
+
+    function salvarDados(reRender = true) {
+      dados.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+        document.getElementById('status-sync').textContent = 'Salvo e atualizado';
+      } catch (e) {
+        document.getElementById('status-sync').textContent = 'Erro ao salvar';
+      }
+      if (reRender) render();
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mostrarAviso(texto) {
+      const banner = document.getElementById('feedback-banner');
+      document.getElementById('feedback-texto').textContent = texto;
+      banner.classList.remove('hidden');
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
+    }
+
+    function fecharAviso() {
+      document.getElementById('feedback-banner').classList.add('hidden');
+    }
+
+    function calcularStatusIFMS(materia) {
+      const isAnual = materia.regime === 'anual';
+      const totalEtapas = isAnual ? 4 : 2;
+      const metaPontos = isAnual ? 24.0 : 12.0;
+      const notasValidas = (materia.notas || [])
+        .slice(0, totalEtapas)
+        .map((n) => (n === '' || n === null || n === undefined ? null : parseFloat(String(n).replace(',', '.'))))
+        .filter((n) => n !== null && !isNaN(n));
+
+      const soma = notasValidas.reduce((acc, val) => acc + val, 0);
+      const etapasFeitas = notasValidas.length;
+      const etapasRestantes = Math.max(0, totalEtapas - etapasFeitas);
+      const mediaAtual = etapasFeitas > 0 ? soma / etapasFeitas : 0;
+      const faltaPontos = Math.max(0, metaPontos - soma);
+      const mediaNecessaria = etapasRestantes > 0 ? faltaPontos / etapasRestantes : 0;
+      const progressoPercent = Math.min(100, Math.round((soma / metaPontos) * 100));
+
+      let status = {
+        label: `Meta: ${metaPontos.toFixed(1).replace('.', ',')} pts`,
+        cor: 'bg-slate-100 text-slate-700 border-slate-300',
+        tipo: 'neutro',
+      };
+
+      if (soma >= metaPontos) {
+        status = {
+          label: etapasRestantes > 0 ? 'Aprovado por Pontos!' : 'Aprovado (Média ≥ 6,0)',
+          cor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          tipo: 'aprovado',
+        };
+      } else if (etapasFeitas > 0) {
+        if (etapasRestantes === 0 && soma < metaPontos) {
+          status = { label: 'Exame Final / Recuperação', cor: 'bg-rose-100 text-rose-800 border-rose-300', tipo: 'exame' };
+        } else if (mediaNecessaria > 10) {
+          status = { label: 'Risco de Exame Final', cor: 'bg-rose-100 text-rose-800 border-rose-300', tipo: 'exame' };
+        } else if (mediaAtual >= 6.0) {
+          status = { label: 'No Ritmo (Média ≥ 6,0)', cor: 'bg-emerald-50 text-emerald-700 border-emerald-200', tipo: 'ok' };
+        } else {
+          status = { label: 'Atenção (Recuperar Média)', cor: 'bg-amber-100 text-amber-800 border-amber-300', tipo: 'atencao' };
+        }
+      }
+
+      return { totalEtapas, metaPontos, soma, etapasFeitas, etapasRestantes, mediaAtual, faltaPontos, mediaNecessaria, progressoPercent, status };
+    }
+
+    function calcularDiasRestantes(dataISO) {
+      if (!dataISO) return 999;
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const [ano, mes, dia] = dataISO.split('-').map(Number);
+      const alvo = new Date(ano, mes - 1, dia);
+      alvo.setHours(0, 0, 0, 0);
+      return Math.round((alvo.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return '';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function gerarLinkGoogleAgenda(av) {
+      const dataLimpa = av.data.replace(/-/g, '');
+      let datesParam = `${dataLimpa}/${dataLimpa}`;
+      if (av.horario && av.horario.includes(':')) {
+        const [hh, mm] = av.horario.split(':');
+        const inicio = `${dataLimpa}T${hh}${mm}00`;
+        const horaFim = String(Math.min(23, parseInt(hh, 10) + 1)).padStart(2, '0');
+        datesParam = `${inicio}/${dataLimpa}T${horaFim}${mm}00`;
+      }
+      const title = encodeURIComponent(`[IFMS - ${av.tipo}] ${av.materia}: ${av.titulo}`);
+      const details = encodeURIComponent(
+        `Controle de Estudos Mãe & Filho (IFMS)\nMatéria: ${av.materia}\nTipo: ${av.tipo}\nObservações: ${av.observacao || 'Nenhuma'}`
+      );
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${datesParam}&details=${details}`;
+    }
+
+    // Notificações
+    async function ativarNotificacoes() {
+      if (typeof Notification === 'undefined') {
+        mostrarAviso('Este navegador não suporta alertas nativos. Use o botão Google Agenda.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      atualizarBotaoNotif();
+      if (perm === 'granted') {
+        const proximas = dados.avaliacoes.filter((a) => !a.concluida && calcularDiasRestantes(a.data) <= 2);
+        new Notification('EstudoEmDia — Mãe & Filho (IFMS)', {
+          body:
+            proximas.length > 0
+              ? `Atenção! Vocês têm ${proximas.length} avaliação(ões) nos próximos 2 dias.`
+              : 'Alertas ativados! Avisaremos quando provas e trabalhos estiverem chegando.',
+        });
+        mostrarAviso('Alertas ativados no navegador!');
+      } else {
+        mostrarAviso('Permissão negada no navegador. Você ainda pode usar o Google Agenda!');
+      }
+    }
+
+    function atualizarBotaoNotif() {
+      const el = document.getElementById('texto-notif');
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        el.textContent = 'Alertas Ativos';
+      } else {
+        el.textContent = 'Ativar Alertas';
+      }
+    }
+
+    // Navegação
+    function mudarAba(novaAba) {
+      abaAtiva = novaAba;
+      render();
+    }
+
+    // Ações Boletim IFMS
+    function adicionarMateria(e) {
+      e.preventDefault();
+      const nome = document.getElementById('inp-mat-nome').value.trim();
+      const regime = document.getElementById('inp-mat-regime').value;
+      if (!nome) return;
+      dados.materias.push({
+        id: 'mat-' + Date.now(),
+        nome,
+        regime,
+        notas: Array(regime === 'anual' ? 4 : 2).fill(''),
+        corIndex: dados.materias.length % CORES_MATERIAS.length,
+      });
+      salvarDados();
+      mostrarAviso(`Disciplina "${nome}" adicionada ao Boletim IFMS!`);
+    }
+
+    function atualizarNota(matId, idx, valor) {
+      if (valor !== '') {
+        const num = parseFloat(String(valor).replace(',', '.'));
+        if (!isNaN(num) && (num < 0 || num > 10)) return;
+      }
+      const mat = dados.materias.find((m) => m.id === matId);
+      if (!mat) return;
+      mat.notas[idx] = valor;
+      salvarDados(true);
+    }
+
+    function alternarRegime(matId) {
+      const mat = dados.materias.find((m) => m.id === matId);
+      if (!mat) return;
+      mat.regime = mat.regime === 'anual' ? 'semestral' : 'anual';
+      mat.notas =
+        mat.regime === 'anual'
+          ? [mat.notas[0] || '', mat.notas[1] || '', '', '']
+          : [mat.notas[0] || '', mat.notas[1] || ''];
+      salvarDados();
+    }
+
+    function removerMateria(matId) {
+      dados.materias = dados.materias.filter((m) => m.id !== matId);
+      salvarDados();
+    }
+
+    // Ações Provas & Trabalhos
+    function adicionarAvaliacao(e) {
+      e.preventDefault();
+      const materia = document.getElementById('inp-av-materia').value || 'Geral';
+      const tipo = document.getElementById('inp-av-tipo').value;
+      const data = document.getElementById('inp-av-data').value;
+      const horario = document.getElementById('inp-av-horario').value;
+      const titulo = document.getElementById('inp-av-titulo').value.trim();
+      const observacao = document.getElementById('inp-av-obs').value.trim();
+      if (!titulo || !data) return;
+
+      dados.avaliacoes.push({
+        id: 'av-' + Date.now(),
+        materia,
+        tipo,
+        data,
+        horario,
+        titulo,
+        observacao,
+        concluida: false,
+      });
+      dados.avaliacoes.sort((a, b) => a.data.localeCompare(b.data));
+      salvarDados();
+      mostrarAviso('Avaliação salva na agenda Mãe & Filho!');
+    }
+
+    function toggleAvaliacao(id) {
+      const av = dados.avaliacoes.find((a) => a.id === id);
+      if (av) {
+        av.concluida = !av.concluida;
+        salvarDados();
+      }
+    }
+
+    function removerAvaliacao(id) {
+      dados.avaliacoes = dados.avaliacoes.filter((a) => a.id !== id);
+      salvarDados();
+    }
+
+    function setFiltroAv(filtro) {
+      filtroAv = filtro;
+      render();
+    }
+
+    // Ações Horários
+    function adicionarHorario(e) {
+      e.preventDefault();
+      const dia = document.getElementById('inp-hor-dia').value;
+      const inicio = document.getElementById('inp-hor-inicio').value;
+      const fim = document.getElementById('inp-hor-fim').value;
+      const materia = document.getElementById('inp-hor-materia').value || 'Aula';
+      const sala = document.getElementById('inp-hor-sala').value.trim() || 'IFMS';
+      if (!inicio || !fim) return;
+
+      dados.horarios.push({ id: 'hor-' + Date.now(), dia, inicio, fim, materia, sala });
+      dados.horarios.sort((a, b) => a.inicio.localeCompare(b.inicio));
+      salvarDados();
+      mostrarAviso('Aula adicionada à grade semanal!');
+    }
+
+    function removerHorario(id) {
+      dados.horarios = dados.horarios.filter((h) => h.id !== id);
+      salvarDados();
+    }
+
+    // Ações Conteúdos
+    function adicionarConteudo(e) {
+      e.preventDefault();
+      const materia = document.getElementById('inp-cont-materia').value || 'Geral';
+      const topico = document.getElementById('inp-cont-topico').value.trim();
+      const prioridade = document.getElementById('inp-cont-prioridade').value;
+      if (!topico) return;
+
+      dados.conteudos.unshift({ id: 'cont-' + Date.now(), materia, topico, prioridade, concluido: false });
+      salvarDados();
+      mostrarAviso('Conteúdo de estudo adicionado!');
+    }
+
+    function toggleConteudo(id) {
+      const item = dados.conteudos.find((c) => c.id === id);
+      if (item) {
+        item.concluido = !item.concluido;
+        salvarDados();
+      }
+    }
+
+    function removerConteudo(id) {
+      dados.conteudos = dados.conteudos.filter((c) => c.id !== id);
+      salvarDados();
+    }
+
+    // Modal Sincronizar Mãe & Filho
+    function abrirModalSync() {
+      document.getElementById('modal-family-code').textContent = dados.familyCode;
+      document.getElementById('modal-sync').classList.remove('hidden');
+    }
+
+    function fecharModalSync() {
+      document.getElementById('modal-sync').classList.add('hidden');
+    }
+
+    function copiarPacoteSync() {
+      const pacote = btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(pacote);
+        mostrarAviso('Código completo copiado! Cole no outro celular em "Sincronizar Mãe & Filho".');
+      } else {
+        mostrarAviso('Copie manualmente o texto gerado.');
+      }
+    }
+
+    function enviarWhatsAppSync() {
+      const pendentes = dados.avaliacoes.filter((a) => !a.concluida);
+      const resumoProvas = pendentes
+        .slice(0, 3)
+        .map((p) => `• ${formatarDataBR(p.data)} - ${p.materia} (${p.titulo})`)
+        .join('\n');
+      const texto = encodeURIComponent(
+        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\nFamília: *${dados.familyCode}*\n\n*Próximas Avaliações:*\n${
+          resumoProvas || 'Nenhuma avaliação pendente!'
+        }\n\nPara atualizar os dados no seu celular, copie o código de sincronização no app.`
+      );
+      window.open(`https://wa.me/?text=${texto}`, '_blank');
+    }
+
+    function importarPacoteSync() {
+      try {
+        const raw = document.getElementById('input-codigo-importar').value.trim().replace(/^.*#sync=/, '');
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!decoded || !Array.isArray(decoded.materias)) {
+          mostrarAviso('Código inválido. Verifique se copiou o texto inteiro.');
+          return;
+        }
+        dados = decoded;
+        document.getElementById('input-codigo-importar').value = '';
+        salvarDados();
+        fecharModalSync();
+        mostrarAviso('Dados sincronizados com sucesso entre os aparelhos!');
+      } catch (e) {
+        mostrarAviso('Não foi possível ler esse código. Tente copiar novamente.');
+      }
+    }
+
+    // Renderização das Abas
+    function render() {
+      document.getElementById('header-family-code').textContent = dados.familyCode;
+      atualizarBotaoNotif();
+
+      const pendentes = dados.avaliacoes.filter((a) => !a.concluida).sort((a, b) => a.data.localeCompare(b.data));
+      document.getElementById('tab-label-provas').textContent = `📅 Provas & Trabalhos (${pendentes.length})`;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const ativa = btn.getAttribute('data-tab') === abaAtiva;
+        btn.className = `tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition ${
+          ativa
+            ? 'border-white text-white bg-white/10 rounded-t-lg'
+            : 'border-transparent text-emerald-100 hover:text-white hover:bg-white/5'
+        }`;
+      });
+
+      const container = document.getElementById('app-content');
+
+      if (abaAtiva === 'resumo') {
+        const urgentes = pendentes.filter((a) => calcularDiasRestantes(a.data) <= 3);
+        const hojeDayIndex = new Date().getDay();
+        const diaHojeObj = DIAS_SEMANA.find((d) => d.dayIndex === hojeDayIndex) || DIAS_SEMANA[0];
+        const aulasHoje = dados.horarios.filter((h) => h.dia === diaHojeObj.id).sort((a, b) => a.inicio.localeCompare(b.inicio));
+        const totalCont = dados.conteudos.length;
+        const contConcluidos = dados.conteudos.filter((c) => c.concluido).length;
+        const percCont = totalCont > 0 ? Math.round((contConcluidos / totalCont) * 100) : 0;
+
+        const analiseMaterias = dados.materias.map((m) => ({ ...m, calc: calcularStatusIFMS(m) }));
+        const materiasAlerta = analiseMaterias.filter((m) => m.calc.status.tipo === 'atencao' || m.calc.status.tipo === 'exame');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div onclick="mudarAba('provas')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
+              <p class="text-xs font-medium text-slate-500">Provas e Trabalhos</p>
+              <p class="text-2xl font-bold text-slate-800 mt-1">${pendentes.length}</p>
+              <p class="text-xs mt-1 text-amber-600 font-medium">
+                ${urgentes.length > 0 ? `${urgentes.length} nos próximos 3 dias!` : 'Nenhuma urgência imediata'}
+              </p>
+            </div>
+
+            <div onclick="mudarAba('notas')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
+              <p class="text-xs font-medium text-slate-500">Boletim IFMS</p>
+              <p class="text-2xl font-bold text-slate-800 mt-1">${dados.materias.length} matérias</p>
+              <p class="text-xs mt-1 font-medium text-emerald-700">
+                ${materiasAlerta.length > 0 ? `${materiasAlerta.length} precisam de atenção` : 'Todas no ritmo da média 6,0'}
+              </p>
+            </div>
+
+            <div onclick="mudarAba('horarios')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
+              <p class="text-xs font-medium text-slate-500">Aulas (${diaHojeObj.curto})</p>
+              <p class="text-2xl font-bold text-slate-800 mt-1">${aulasHoje.length}</p>
+              <p class="text-xs mt-1 text-slate-500 truncate">
+                ${aulasHoje[0] ? `1ª: ${escapeHTML(aulasHoje[0].materia)}` : 'Sem aulas cadastradas hoje'}
+              </p>
+            </div>
+
+            <div onclick="mudarAba('conteudos')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
+              <p class="text-xs font-medium text-slate-500">Conteúdos Estudados</p>
+              <p class="text-2xl font-bold text-slate-800 mt-1">${percCont}%</p>
+              <p class="text-xs mt-1 text-slate-500">${contConcluidos} de ${totalCont} tópicos</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-slate-800 text-base">⏳ Próximas Provas &amp; Trabalhos</h2>
+                <button onclick="mudarAba('provas')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver tudo / Adicionar →</button>
+              </div>
+              ${
+                pendentes.length === 0
+                  ? `<p class="text-sm text-slate-500 py-6 text-center">Nenhuma prova ou trabalho pendente. Tudo em dia!</p>`
+                  : `<div class="space-y-3">
+                      ${pendentes
+                        .slice(0, 4)
+                        .map((av) => {
+                          const dias = calcularDiasRestantes(av.data);
+                          let badgeDias = `Faltam ${dias} dias`;
+                          let badgeCor = 'bg-slate-100 text-slate-700';
+                          if (dias < 0) {
+                            badgeDias = `Atrasada (${Math.abs(dias)}d)`;
+                            badgeCor = 'bg-rose-100 text-rose-800';
+                          } else if (dias === 0) {
+                            badgeDias = 'É HOJE!';
+                            badgeCor = 'bg-rose-600 text-white animate-pulse';
+                          } else if (dias === 1) {
+                            badgeDias = 'É AMANHÃ!';
+                            badgeCor = 'bg-amber-500 text-white';
+                          } else if (dias <= 3) {
+                            badgeDias = `Faltam ${dias} dias`;
+                            badgeCor = 'bg-amber-100 text-amber-800';
+                          }
+                          return `
+                            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
+                              <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeCor}">${badgeDias}</span>
+                                  <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">${escapeHTML(av.materia)}</span>
+                                  <span class="text-xs text-slate-500">${escapeHTML(av.tipo)}</span>
+                                </div>
+                                <p class="font-semibold text-sm text-slate-800 mt-1.5">${escapeHTML(av.titulo)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Data: ${formatarDataBR(av.data)} ${av.horario ? `às ${escapeHTML(av.horario)}` : ''}</p>
+                              </div>
+                              <a href="${gerarLinkGoogleAgenda(av)}" target="_blank" rel="noreferrer" class="shrink-0 text-[11px] font-semibold bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 px-2.5 py-1.5 rounded-lg transition">+ Agenda</a>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>`
+              }
+            </section>
+
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-slate-800 text-base">🎓 Situação no IFMS (Média 6,0)</h2>
+                <button onclick="mudarAba('notas')" class="text-xs font-semibold text-emerald-700 hover:underline">Lançar notas →</button>
+              </div>
+              <div class="space-y-3">
+                ${analiseMaterias
+                  .map(
+                    (m) => `
+                  <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-slate-800">${escapeHTML(m.nome)}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${m.calc.status.cor}">${m.calc.status.label}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-600 mt-2">
+                      <span>Total: <strong>${m.calc.soma.toFixed(1).replace('.', ',')}</strong> / ${m.calc.metaPontos.toFixed(1).replace('.', ',')} pts</span>
+                      <span>
+                        ${
+                          m.calc.faltaPontos > 0
+                            ? `Faltam <strong>${m.calc.faltaPontos.toFixed(1).replace('.', ',')} pts</strong>`
+                            : `<strong class="text-emerald-700">Meta atingida!</strong>`
+                        }
+                      </span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+                      <div class="bg-emerald-600 h-2 rounded-full transition-all" style="width: ${m.calc.progressoPercent}%"></div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (abaAtiva === 'notas') {
+        container.innerHTML = `
+          <form onsubmit="adicionarMateria(event)" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nova Disciplina do IFMS</label>
+              <input id="inp-mat-nome" type="text" placeholder="Ex: Química, Banco de Dados, História..." required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div class="w-full sm:w-56">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Regime da Disciplina</label>
+              <select id="inp-mat-regime" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-emerald-600">
+                <option value="anual">Anual (4 Bimestres = 24,0 pts)</option>
+                <option value="semestral">Semestral (2 Etapas = 12,0 pts)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition">+ Adicionar Matéria</button>
+          </form>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${dados.materias
+              .map((m) => {
+                const calc = calcularStatusIFMS(m);
+                const cor = CORES_MATERIAS[m.corIndex % CORES_MATERIAS.length];
+                const labelsEtapas = m.regime === 'anual' ? ['1º Bim', '2º Bim', '3º Bim', '4º Bim'] : ['1ª Etapa', '2ª Etapa'];
+                const barCor = calc.status.tipo === 'exame' ? 'bg-rose-500' : calc.status.tipo === 'atencao' ? 'bg-amber-500' : 'bg-emerald-600';
+
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-md ${cor.bg} ${cor.text}">
+                              ${m.regime === 'anual' ? 'Anual (24 pts)' : 'Semestral (12 pts)'}
+                            </span>
+                            <button type="button" onclick="alternarRegime('${m.id}')" class="text-[11px] text-slate-400 hover:text-emerald-700 underline">Trocar regime</button>
+                          </div>
+                          <h3 class="text-lg font-bold text-slate-800 mt-1.5">${escapeHTML(m.nome)}</h3>
+                        </div>
+                        <button onclick="removerMateria('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Remover</button>
+                      </div>
+
+                      <div class="grid ${m.regime === 'anual' ? 'grid-cols-4' : 'grid-cols-2'} gap-2.5 mt-4">
+                        ${labelsEtapas
+                          .map(
+                            (label, idx) => `
+                          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">${label}</label>
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              max="10"
+                              placeholder="0,0"
+                              value="${escapeHTML(m.notas[idx] ?? '')}"
+                              onchange="atualizarNota('${m.id}', ${idx}, this.value)"
+                              class="w-full text-center font-bold text-base text-slate-800 bg-white border border-slate-300 rounded-lg py-1 focus:outline-none focus:border-emerald-600"
+                            />
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${calc.status.cor}">${calc.status.label}</span>
+                        <span class="text-xs text-slate-500">Média atual: <strong class="text-slate-800">${calc.mediaAtual.toFixed(2).replace('.', ',')}</strong></span>
+                      </div>
+
+                      <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div class="${barCor} h-2.5 rounded-full transition-all" style="width: ${calc.progressoPercent}%"></div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl text-xs">
+                        <div>
+                          <span class="text-slate-500 block">Pontos Acumulados</span>
+                          <strong class="text-sm text-slate-800">${calc.soma.toFixed(1).replace('.', ',')} / ${calc.metaPontos.toFixed(1).replace('.', ',')} pts</strong>
+                        </div>
+                        <div>
+                          <span class="text-slate-500 block">Quanto Falta para Fechar</span>
+                          ${
+                            calc.faltaPontos <= 0
+                              ? `<strong class="text-sm text-emerald-700">0,0 pts (Concluído!)</strong>`
+                              : `<strong class="text-sm text-slate-800">
+                                  ${calc.faltaPontos.toFixed(1).replace('.', ',')} pts
+                                  ${
+                                    calc.etapasRestantes > 0
+                                      ? `<span class="block text-[11px] font-normal text-slate-500">(${calc.mediaNecessaria.toFixed(1).replace('.', ',')} por etapa restante)</span>`
+                                      : ''
+                                  }
+                                </strong>`
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (abaAtiva === 'provas') {
+        const opcoesMaterias = dados.materias
+          .map((m) => `<option value="${escapeHTML(m.nome)}">${escapeHTML(m.nome)}</option>`)
+          .join('');
+
+        const listaFiltrada = dados.avaliacoes
+          .filter((a) => (filtroAv === 'pendentes' ? !a.concluida : filtroAv === 'concluidas' ? a.concluida : true))
+          .sort((a, b) => a.data.localeCompare(b.data));
+
+        container.innerHTML = `
+          <form onsubmit="adicionarAvaliacao(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h2 class="font-bold text-slate-800 text-base">➕ Cadastrar Prova, Trabalho ou Seminário</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Matéria</label>
+                <select id="inp-av-materia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                  ${opcoesMaterias}
+                  <option value="Outra Matéria">Outra Matéria</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                <select id="inp-av-tipo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                  <option value="Prova">Prova</option>
+                  <option value="Trabalho">Trabalho</option>
+                  <option value="Seminário">Seminário</option>
+                  <option value="Recuperação">Recuperação</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+                <input id="inp-av-data" type="date" value="${getHojeISO(3)}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Horário (Opcional)</label>
+                <input id="inp-av-horario" type="time" value="07:30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Título / Conteúdo da Avaliação</label>
+                <input id="inp-av-titulo" type="text" placeholder="Ex: Avaliação Bimestral 2 - Capítulos 4 e 5" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Observações (sem senhas)</label>
+                <input id="inp-av-obs" type="text" placeholder="Ex: Levar calculadora científica / entregar em dupla" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition">Salvar Avaliação</button>
+            </div>
+          </form>
+
+          <div class="flex items-center gap-2">
+            ${[
+              { id: 'pendentes', label: 'Pendentes' },
+              { id: 'concluidas', label: 'Concluídas' },
+              { id: 'todas', label: 'Todas' },
+            ]
+              .map(
+                (f) => `
+              <button onclick="setFiltroAv('${f.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  filtroAv === f.id ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                }">
+                ${f.label}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${
+              listaFiltrada.length === 0
+                ? `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">Nenhuma avaliação encontrada neste filtro.</div>`
+                : listaFiltrada
+                    .map((av) => {
+                      const dias = calcularDiasRestantes(av.data);
+                      const badgeCor = dias <= 1 ? 'bg-rose-100 text-rose-800' : dias <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700';
+                      const badgeTexto =
+                        dias < 0 ? `Passou há ${Math.abs(dias)} dia(s)` : dias === 0 ? 'É Hoje!' : dias === 1 ? 'É Amanhã!' : `Faltam ${dias} dias`;
+
+                      return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 ${av.concluida ? 'opacity-70' : ''}">
+                          <div class="flex items-start gap-3">
+                            <input type="checkbox" ${av.concluida ? 'checked' : ''} onchange="toggleAvaliacao('${av.id}')" class="mt-1 w-5 h-5 accent-emerald-700 rounded cursor-pointer" />
+                            <div>
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-md">${escapeHTML(av.materia)}</span>
+                                <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${escapeHTML(av.tipo)}</span>
+                                ${!av.concluida ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeCor}">${badgeTexto}</span>` : ''}
+                              </div>
+                              <h3 class="font-bold text-base mt-1 ${av.concluida ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(av.titulo)}</h3>
+                              <p class="text-xs text-slate-500 mt-0.5">
+                                📅 ${formatarDataBR(av.data)} ${av.horario ? `• ⏰ ${escapeHTML(av.horario)}` : ''} ${av.observacao ? `• 📝 ${escapeHTML(av.observacao)}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <a href="${gerarLinkGoogleAgenda(av)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">🔔 Salvar no Google Agenda</a>
+                            <button onclick="removerAvaliacao('${av.id}')" class="px-2.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">Excluir</button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        `;
+      } else if (abaAtiva === 'horarios') {
+        const opcoesMaterias = dados.materias
+          .map((m) => `<option value="${escapeHTML(m.nome)}">${escapeHTML(m.nome)}</option>`)
+          .join('');
+
+        container.innerHTML = `
+          <form onsubmit="adicionarHorario(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Dia da Semana</label>
+              <select id="inp-hor-dia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                ${DIAS_SEMANA.map((d) => `<option value="${d.id}">${d.nome}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Início</label>
+              <input id="inp-hor-inicio" type="time" value="07:30" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Término</label>
+              <input id="inp-hor-fim" type="time" value="09:10" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Matéria</label>
+              <select id="inp-hor-materia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                ${opcoesMaterias}
+                <option value="Educação Física">Educação Física</option>
+                <option value="Projeto / Orientação">Projeto / Orientação</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sala / Lab</label>
+              <input id="inp-hor-sala" type="text" placeholder="Ex: Lab Info 01" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <button type="submit" class="w-full px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition">+ Adicionar</button>
+          </form>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${DIAS_SEMANA.map((dia) => {
+              const aulasDia = dados.horarios.filter((h) => h.dia === dia.id).sort((a, b) => a.inicio.localeCompare(b.inicio));
+              const ehHoje = new Date().getDay() === dia.dayIndex;
+              return `
+                <div class="bg-white rounded-2xl border p-4 shadow-sm ${ehHoje ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'}">
+                  <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm">${dia.nome}</h3>
+                    ${ehHoje ? `<span class="text-[11px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full">Hoje</span>` : ''}
+                  </div>
+                  ${
+                    aulasDia.length === 0
+                      ? `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma aula neste dia.</p>`
+                      : `<div class="space-y-2.5">
+                          ${aulasDia
+                            .map(
+                              (aula) => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                              <div>
+                                <span class="text-[11px] font-bold text-emerald-700">${escapeHTML(aula.inicio)} – ${escapeHTML(aula.fim)}</span>
+                                <p class="font-semibold text-sm text-slate-800">${escapeHTML(aula.materia)}</p>
+                                <p class="text-xs text-slate-500">${escapeHTML(aula.sala)}</p>
+                              </div>
+                              <button onclick="removerHorario('${aula.id}')" class="text-xs text-slate-400 hover:text-rose-600 p-1">✕</button>
+                            </div>
+                          `
+                            )
+                            .join('')}
+                        </div>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (abaAtiva === 'conteudos') {
+        const opcoesMaterias = dados.materias
+          .map((m) => `<option value="${escapeHTML(m.nome)}">${escapeHTML(m.nome)}</option>`)
+          .join('');
+        const totalCont = dados.conteudos.length;
+        const contConcluidos = dados.conteudos.filter((c) => c.concluido).length;
+        const percCont = totalCont > 0 ? Math.round((contConcluidos / totalCont) * 100) : 0;
+
+        container.innerHTML = `
+          <form onsubmit="adicionarConteudo(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Matéria</label>
+              <select id="inp-cont-materia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                ${opcoesMaterias}
+                <option value="Geral">Geral</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Conteúdo / Tópico para Estudar</label>
+              <input id="inp-cont-topico" type="text" placeholder="Ex: Revisar exercícios de matrizes e determinantes" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div class="flex gap-2">
+              <select id="inp-cont-prioridade" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="Alta">Alta</option>
+                <option value="Média">Média</option>
+                <option value="Normal">Normal</option>
+              </select>
+              <button type="submit" class="flex-1 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition">+ Salvar</button>
+            </div>
+          </form>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+              <span>Progresso Geral dos Estudos</span>
+              <span>${contConcluidos} de ${totalCont} (${percCont}%)</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-emerald-600 h-2.5 rounded-full transition-all" style="width: ${percCont}%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${dados.conteudos
+              .map((item) => {
+                const prioCor =
+                  item.prioridade === 'Alta'
+                    ? 'bg-rose-100 text-rose-800'
+                    : item.prioridade === 'Média'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-100 text-slate-600';
+                return `
+                  <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                      <input type="checkbox" ${item.concluido ? 'checked' : ''} onchange="toggleConteudo('${item.id}')" class="w-5 h-5 accent-emerald-700 rounded" />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">${escapeHTML(item.materia)}</span>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${prioCor}">${escapeHTML(item.prioridade)}</span>
+                        </div>
+                        <p class="text-sm font-medium mt-1 ${item.concluido ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(item.topico)}</p>
+                      </div>
+                    </label>
+                    <button onclick="removerConteudo('${item.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Excluir</button>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
