@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EstudoEmDia — Mãe &amp; Filho (IFMS • Média 6,0)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>EstudoEmDia — Mãe &amp; Filho (IFMS • 24 pts Semestral)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#065f46" />
@@ -26,60 +26,63 @@
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg sm:text-xl font-bold tracking-tight">EstudoEmDia — Mãe &amp; Filho</h1>
             <span class="text-[11px] font-semibold uppercase tracking-wider bg-emerald-950/40 border border-emerald-300/30 px-2 py-0.5 rounded-full">
-              IFMS • Média 6,0
+              IFMS • 24 pts Semestral
             </span>
           </div>
           <p class="text-xs text-emerald-100 flex flex-wrap items-center gap-2 mt-0.5">
             <span id="dot-sync" class="inline-block w-2 h-2 rounded-full bg-amber-300"></span>
-            <span id="status-sync">Clique em "Tempo Real" para conectar</span>
+            <span id="status-sync">Toque em "Entrar" para ativar o tempo real</span>
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button
+          type="button"
           onclick="baixarAplicativo()"
           id="btn-instalar"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-emerald-950 hover:bg-amber-300 shadow-sm transition flex items-center gap-1.5"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-400 text-emerald-950 hover:bg-amber-300 active:scale-95 shadow-sm transition flex items-center gap-1.5"
         >
           <span>📲</span>
           <span id="texto-instalar">Baixar App</span>
         </button>
 
         <button
+          type="button"
           onclick="ativarNotificacoes()"
           id="btn-notif"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 transition flex items-center gap-1.5"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 transition flex items-center gap-1.5"
         >
           <span>🔔</span>
           <span id="texto-notif">Alertas</span>
         </button>
 
         <button
+          type="button"
           onclick="abrirModalSync()"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 hover:bg-emerald-50 shadow-sm transition flex items-center gap-1.5"
+          class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-emerald-900 hover:bg-emerald-50 active:scale-95 shadow-sm transition flex items-center gap-1.5"
         >
           <span>🔄</span>
-          <span id="texto-btn-sync">Tempo Real</span>
+          <span id="texto-btn-sync">Entrar / Tempo Real</span>
         </button>
       </div>
     </div>
 
     <!-- Navegação por Abas -->
     <nav class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-white/15 pt-1" id="nav-tabs">
-      <button data-tab="resumo" onclick="mudarAba('resumo')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+      <button type="button" data-tab="resumo" onclick="mudarAba('resumo')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
         📊 Visão Geral
       </button>
-      <button data-tab="notas" onclick="mudarAba('notas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
-        🎓 Boletim IFMS (6,0)
+      <button type="button" data-tab="notas" onclick="mudarAba('notas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+        🎓 Boletim IFMS (24 pts)
       </button>
-      <button data-tab="provas" onclick="mudarAba('provas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition" id="tab-label-provas">
+      <button type="button" data-tab="provas" onclick="mudarAba('provas')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition" id="tab-label-provas">
         📅 Provas &amp; Trabalhos
       </button>
-      <button data-tab="horarios" onclick="mudarAba('horarios')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+      <button type="button" data-tab="horarios" onclick="mudarAba('horarios')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
         🕒 Horário de Aulas
       </button>
-      <button data-tab="conteudos" onclick="mudarAba('conteudos')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
+      <button type="button" data-tab="conteudos" onclick="mudarAba('conteudos')" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition">
         ✅ Conteúdos
       </button>
     </nav>
@@ -89,84 +92,60 @@
   <div id="feedback-banner" class="hidden max-w-5xl mx-auto px-4 mt-3">
     <div class="bg-emerald-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-between">
       <span id="feedback-texto"></span>
-      <button onclick="fecharAviso()" class="text-emerald-200 hover:text-white font-bold ml-4">✕</button>
+      <button type="button" onclick="fecharAviso()" class="text-emerald-200 hover:text-white font-bold ml-4 p-1">✕</button>
     </div>
   </div>
 
-  <!-- Aviso de Privacidade -->
+  <!-- Aviso de Privacidade e Regra IFMS -->
   <div class="max-w-5xl mx-auto px-4 mt-4">
     <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <span>
-        🔒 <strong>Acesso Restrito à Família:</strong> Sincronizado exclusivamente entre os e-mails autorizados no Firebase. Nunca anote a senha do SUAP nas observações.
+        🔒 <strong>Acesso Restrito à Família:</strong> Sincronizado apenas entre os e-mails autorizados. Nunca anote a senha do SUAP nas observações.
       </span>
-      <span class="text-emerald-700 font-medium">Meta IFMS: 6,0 (24,0 anual / 12,0 semestral)</span>
+      <span class="text-emerald-700 font-semibold">Meta IFMS: Média 6,0 • 24,0 pts no semestre</span>
     </div>
   </div>
 
   <!-- Conteúdo Principal -->
   <main id="app-content" class="max-w-5xl mx-auto px-4 mt-5 space-y-6"></main>
 
-  <!-- Modal Tempo Real Mãe & Filho (Firebase) -->
-  <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 my-8">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-800">🔄 Conexão em Tempo Real (Firebase)</h2>
-        <button onclick="fecharModalSync()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
-      </div>
-
-      <div id="box-status-nuvem" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
-        <p class="font-bold text-slate-800" id="modal-cloud-title">Status: Aguardando configuração</p>
-        <p class="text-slate-600" id="modal-cloud-desc">
-          Siga os passos abaixo uma única vez em cada aparelho. Depois o celular mantém conectado sozinho.
-        </p>
-      </div>
-
-      <!-- Passo 1: Configuração do Projeto Firebase -->
-      <div id="secao-fb-config" class="space-y-2">
-        <label class="block text-xs font-bold text-slate-700 uppercase">1. Colar chaves do arquivo firebase-config.js:</label>
-        <textarea
-          id="input-fb-config"
-          rows="3"
-          placeholder='Cole aqui o conteúdo do seu arquivo firebase-config.js do GitHub...'
-          class="w-full p-2.5 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
-        ></textarea>
-        <div class="flex gap-2">
-          <button
-            onclick="salvarConfigFirebase()"
-            class="flex-1 py-2 px-4 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition"
-          >
-            Salvar Chaves do Projeto
-          </button>
-          <button
-            onclick="desconectarFirebase()"
-            class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition"
-          >
-            Limpar
-          </button>
+  <!-- Modal Tempo Real Mãe & Filho (Otimizado para Toque no Celular) -->
+  <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/65 z-50 overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-3 pt-6 pb-36">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">🔄 Sincronizar Mãe &amp; Filho</h2>
+          <button type="button" onclick="fecharModalSync()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:text-slate-900 font-bold flex items-center justify-center">✕</button>
         </div>
-      </div>
 
-      <!-- Passo 2: Entrar com o E-mail da Mãe ou do Filho -->
-      <div class="space-y-2.5 pt-3 border-t border-slate-200">
-        <label class="block text-xs font-bold text-slate-700 uppercase">2. Entrar com E-mail da Família:</label>
-
-        <div id="box-usuario-logado" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold">✅ Conectado em tempo real!</p>
-            <p id="email-usuario-logado" class="text-[11px]"></p>
+        <!-- Estado Conectado -->
+        <div id="box-usuario-logado" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-950 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sm text-emerald-800">✅ Tempo Real Ativo!</p>
+              <p id="email-usuario-logado" class="text-xs text-emerald-700 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="sairContaFirebase()" class="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-lg font-semibold active:scale-95">
+              Sair
+            </button>
           </div>
-          <button onclick="sairContaFirebase()" class="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-lg font-semibold hover:bg-emerald-100">
-            Sair
-          </button>
+          <p class="text-xs text-emerald-800">
+            Tudo o que você ou seu filho lançarem aqui atualiza automaticamente nos dois celulares.
+          </p>
         </div>
 
-        <form id="form-login-familia" onsubmit="entrarComEmailSenha(event)" class="space-y-2.5">
+        <!-- Formulário de Login Direto (Sem precisar colar chaves) -->
+        <form id="form-login-familia" onsubmit="entrarComEmailSenha(event)" class="space-y-3">
+          <p class="text-xs text-slate-600">
+            Entre uma única vez com seu e-mail e senha do Firebase. O celular salvará seu acesso automaticamente:
+          </p>
+
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Escolha quem está usando este celular:</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Quem está usando este celular?</label>
             <select
               id="select-email-rapido"
               onchange="preencherEmailSelecionado()"
-              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-emerald-600"
             >
               <option value="eracilianebrito@gmail.com">Mãe (eracilianebrito@gmail.com)</option>
               <option value="jose.fernandes3@estudante.ifms.edu.br">Filho (jose.fernandes3@estudante.ifms.edu.br)</option>
@@ -174,77 +153,99 @@
             </select>
           </div>
 
-          <input
-            id="inp-login-email"
-            type="email"
-            value="eracilianebrito@gmail.com"
-            placeholder="E-mail cadastrado no Firebase"
-            required
-            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"
-          />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">E-mail</label>
+            <input
+              id="inp-login-email"
+              type="email"
+              value="eracilianebrito@gmail.com"
+              placeholder="Digite o e-mail"
+              required
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
+            />
+          </div>
 
-          <input
-            id="inp-login-senha"
-            type="password"
-            placeholder="Senha cadastrada no Firebase Authentication"
-            required
-            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"
-          />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Senha</label>
+            <input
+              id="inp-login-senha"
+              type="password"
+              placeholder="Digite a senha cadastrada"
+              required
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
+            />
+          </div>
+
+          <p id="login-erro-msg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
 
           <button
             type="submit"
-            class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
+            id="btn-submit-login"
+            onclick="entrarComEmailSenha(event)"
+            class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-sm font-bold rounded-xl shadow transition cursor-pointer"
           >
-            ☁️ Entrar e Sincronizar em Tempo Real
+            ☁️ Entrar e Sincronizar Agora
           </button>
         </form>
-      </div>
 
-      <!-- Passo 3: Enviar Link Pronto no WhatsApp -->
-      <div class="space-y-2 pt-3 border-t border-slate-200">
-        <button
-          onclick="enviarLinkConfigWhatsApp()"
-          class="w-full py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2"
-        >
-          <span>💬</span>
-          <span>Enviar Link já Configurado para o WhatsApp do Filho</span>
-        </button>
-        <p class="text-[11px] text-slate-500">
-          O link já leva as chaves do Firebase configuradas; no celular dele, basta selecionar o e-mail dele e digitar a senha uma única vez.
-        </p>
+        <!-- Compartilhar link no WhatsApp do Filho -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <button
+            type="button"
+            onclick="enviarLinkWhatsAppFilho()"
+            class="w-full py-2.5 px-4 bg-green-600 hover:bg-green-700 active:scale-95 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2"
+          >
+            <span>💬</span>
+            <span>Mandar Link do App no WhatsApp do Meu Filho</span>
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">
+            No celular dele, basta abrir o link, escolher o e-mail dele e digitar a senha uma vez.
+          </p>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Modal Instruções de Instalação (Baixar App) -->
-  <div id="modal-instalar" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-800">📲 Baixar App no Celular</h2>
-        <button onclick="fecharModalInstalar()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+  <div id="modal-instalar" class="hidden fixed inset-0 bg-slate-900/65 z-50 overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-3 pt-8 pb-24">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-800">📲 Baixar App no Celular</h2>
+          <button type="button" onclick="fecharModalInstalar()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-600">
+          Instale o <strong>EstudoEmDia</strong> como um aplicativo normal na tela inicial do celular:
+        </p>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
+          <p class="font-bold">🤖 No Android (Chrome):</p>
+          <p>1. Toque nos <strong>três pontinhos (⋮)</strong> no canto superior direito.</p>
+          <p>2. Toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-800 space-y-1.5">
+          <p class="font-bold">🍎 No iPhone (Safari):</p>
+          <p>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</p>
+          <p>2. Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</p>
+        </div>
+        <button type="button" onclick="fecharModalInstalar()" class="w-full py-2.5 bg-emerald-700 text-white text-xs font-bold rounded-xl">
+          Entendi
+        </button>
       </div>
-      <p class="text-xs text-slate-600">
-        Instale o <strong>EstudoEmDia</strong> como um aplicativo normal na tela inicial do celular:
-      </p>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
-        <p class="font-bold">🤖 No Android (Chrome):</p>
-        <p>1. Toque nos <strong>três pontinhos (⋮)</strong> no canto superior direito do navegador.</p>
-        <p>2. Toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.</p>
-      </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-800 space-y-1.5">
-        <p class="font-bold">🍎 No iPhone (Safari):</p>
-        <p>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima na barra inferior).</p>
-        <p>2. Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</p>
-      </div>
-      <button onclick="fecharModalInstalar()" class="w-full py-2.5 bg-emerald-700 text-white text-xs font-bold rounded-xl">
-        Entendi
-      </button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'estudo_em_dia_ifms_realtime_v3';
-    const FB_CONFIG_KEY = 'estudo_em_dia_fb_config_v3';
+    // Chaves do projeto Firebase (controle-de-estudos-8e6ae) já integradas
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBO_LBB2C9DPDGaKzjHrSDIhsLpZvYqPmA",
+      authDomain: "controle-de-estudos-8e6ae.firebaseapp.com",
+      projectId: "controle-de-estudos-8e6ae",
+      storageBucket: "controle-de-estudos-8e6ae.firebasestorage.app",
+      messagingSenderId: "969877915153",
+      appId: "1:969877915153:web:94310aeab8bc14d06093b0"
+    };
+
+    const STORAGE_KEY = 'estudo_em_dia_ifms_sem24_v4';
     const DOC_FAMILIA_ID = 'boletim_ifms_mae_filho';
 
     const DIAS_SEMANA = [
@@ -277,16 +278,16 @@
     const DADOS_INICIAIS = {
       updatedAt: new Date().toISOString(),
       materias: [
-        { id: 'mat-1', nome: 'Matemática', regime: 'anual', notas: ['7.5', '6.0', '', ''], corIndex: 0 },
-        { id: 'mat-2', nome: 'Língua Portuguesa', regime: 'anual', notas: ['8.0', '7.0', '', ''], corIndex: 1 },
-        { id: 'mat-3', nome: 'Algoritmos e Programação', regime: 'semestral', notas: ['5.5', ''], corIndex: 2 },
-        { id: 'mat-4', nome: 'Física', regime: 'anual', notas: ['6.0', '5.0', '', ''], corIndex: 3 },
+        { id: 'mat-1', nome: 'Matemática', regime: 'semestral_24', notas: ['7.5', '6.0', '', ''], corIndex: 0 },
+        { id: 'mat-2', nome: 'Língua Portuguesa', regime: 'semestral_24', notas: ['8.0', '7.0', '', ''], corIndex: 1 },
+        { id: 'mat-3', nome: 'Algoritmos e Programação', regime: 'semestral_24', notas: ['5.5', '6.5', '', ''], corIndex: 2 },
+        { id: 'mat-4', nome: 'Física', regime: 'semestral_24', notas: ['6.0', '5.0', '', ''], corIndex: 3 },
       ],
       avaliacoes: [
         {
           id: 'av-1',
           materia: 'Matemática',
-          titulo: 'Prova Bimestral — Funções e Gráficos',
+          titulo: 'Avaliação — Funções e Gráficos',
           tipo: 'Prova',
           data: getHojeISO(2),
           horario: '07:30',
@@ -326,11 +327,9 @@
     let feedbackTimer = null;
     let db = null;
     let unsubscribeSnapshot = null;
-    let nuvemConectada = false;
     let usuarioAtual = null;
     let deferredPrompt = null;
 
-    // Registrar Service Worker para permitir "Baixar App" (PWA)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -364,43 +363,29 @@
       document.getElementById('modal-instalar').classList.add('hidden');
     }
 
-    // Receber chaves do Firebase automaticamente via Link do WhatsApp
-    function processarLinkConfig() {
-      try {
-        const hash = window.location.hash;
-        if (hash && hash.startsWith('#cfg=')) {
-          const encoded = hash.replace('#cfg=', '');
-          const fbConfig = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-          if (fbConfig && fbConfig.apiKey) {
-            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
-            window.history.replaceState(null, '', window.location.pathname);
-            setTimeout(() => {
-              abrirModalSync();
-              mostrarAviso('Projeto conectado! Agora selecione seu e-mail e digite a senha para sincronizar.');
-            }, 500);
-          }
+    function normalizarMaterias(lista) {
+      return (lista || []).map((m) => {
+        if (m.regime === 'semestral' || m.regime === 'anual') {
+          const notas = [m.notas?.[0] || '', m.notas?.[1] || '', m.notas?.[2] || '', m.notas?.[3] || ''];
+          return { ...m, regime: 'semestral_24', notas };
         }
-      } catch (e) {}
+        return m;
+      });
     }
 
     function carregarDados() {
       try {
         const salvo = localStorage.getItem(STORAGE_KEY);
-        if (salvo) return JSON.parse(salvo);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          parsed.materias = normalizarMaterias(parsed.materias);
+          return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DADOS_INICIAIS));
     }
 
-    function obterFirebaseConfigAtiva() {
-      try {
-        const salvo = localStorage.getItem(FB_CONFIG_KEY);
-        if (salvo) return JSON.parse(salvo);
-      } catch (e) {}
-      return null;
-    }
-
     function atualizarStatusNuvemUI(conectado, mensagem) {
-      nuvemConectada = conectado;
       const dot = document.getElementById('dot-sync');
       const txt = document.getElementById('status-sync');
       const btnSync = document.getElementById('texto-btn-sync');
@@ -410,21 +395,15 @@
         if (btnSync) btnSync.textContent = 'Conectado';
       } else {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-300';
-        txt.textContent = mensagem || 'Clique em "Tempo Real" para entrar';
-        if (btnSync) btnSync.textContent = 'Tempo Real';
+        txt.textContent = mensagem || 'Toque em "Entrar / Tempo Real"';
+        if (btnSync) btnSync.textContent = 'Entrar / Tempo Real';
       }
     }
 
     function iniciarFirebase() {
-      const cfg = obterFirebaseConfigAtiva();
-      if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        atualizarStatusNuvemUI(false, 'Clique em "Tempo Real" para configurar');
-        return;
-      }
-
       try {
         if (!firebase.apps.length) {
-          firebase.initializeApp(cfg);
+          firebase.initializeApp(FIREBASE_CONFIG);
         }
         db = firebase.firestore();
 
@@ -435,12 +414,12 @@
             conectarDocumentoFamilia();
           } else {
             if (unsubscribeSnapshot) unsubscribeSnapshot();
-            atualizarStatusNuvemUI(false, 'Faça login em "Tempo Real" para sincronizar');
+            atualizarStatusNuvemUI(false, 'Toque em "Entrar / Tempo Real"');
           }
         });
       } catch (err) {
         console.error('Erro Firebase:', err);
-        atualizarStatusNuvemUI(false, 'Erro nas chaves do Firebase');
+        atualizarStatusNuvemUI(false, 'Erro ao iniciar nuvem');
       }
     }
 
@@ -457,6 +436,7 @@
           if (doc.exists) {
             const remoto = doc.data();
             if (remoto && remoto.updatedAt && remoto.updatedAt !== dados.updatedAt) {
+              remoto.materias = normalizarMaterias(remoto.materias);
               dados = remoto;
               localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
               render();
@@ -468,43 +448,9 @@
         (error) => {
           console.error('Erro Firestore:', error);
           atualizarStatusNuvemUI(false, 'Sem permissão nas Regras do Firestore');
-          mostrarAviso('Atualize as Regras do Firestore no painel do Firebase (Passo 1) para liberar estudo_em_dia_familias.');
+          mostrarAviso('Verifique se você clicou em Publicar nas Regras do Firestore no painel do Firebase.');
         }
       );
-    }
-
-    function extrairFirebaseConfig(texto) {
-      const campos = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
-      const resultado = {};
-      for (const campo of campos) {
-        const regex = new RegExp(`["']?${campo}["']?\\s*:\\s*["']([^"']+)["']`);
-        const match = texto.match(regex);
-        if (match && match[1]) {
-          resultado[campo] = match[1].trim();
-        }
-      }
-      return resultado.apiKey && resultado.projectId ? resultado : null;
-    }
-
-    function salvarConfigFirebase() {
-      const raw = document.getElementById('input-fb-config').value.trim();
-      const parsed = extrairFirebaseConfig(raw);
-      if (!parsed) {
-        mostrarAviso('Cole o texto completo do seu arquivo firebase-config.js.');
-        return;
-      }
-      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
-      document.getElementById('input-fb-config').value = '';
-      iniciarFirebase();
-      atualizarInterfaceModalSync();
-      mostrarAviso('Chaves salvas! Agora entre com seu e-mail e senha no Passo 2 abaixo.');
-    }
-
-    function desconectarFirebase() {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      atualizarStatusNuvemUI(false, 'Configuração removida');
-      atualizarInterfaceModalSync();
     }
 
     function preencherEmailSelecionado() {
@@ -515,20 +461,27 @@
     }
 
     async function entrarComEmailSenha(e) {
-      e.preventDefault();
-      const cfg = obterFirebaseConfigAtiva();
-      if (!cfg) {
-        mostrarAviso('Primeiro cole as chaves do seu firebase-config.js no Passo 1 acima.');
-        return;
-      }
-      if (!firebase.apps.length) {
-        firebase.initializeApp(cfg);
-      }
+      if (e) e.preventDefault();
+      const erroEl = document.getElementById('login-erro-msg');
+      const btnSubmit = document.getElementById('btn-submit-login');
+      erroEl.classList.add('hidden');
 
       const email = document.getElementById('inp-login-email').value.trim();
       const senha = document.getElementById('inp-login-senha').value;
 
+      if (!email || !senha) {
+        erroEl.textContent = 'Preencha o e-mail e a senha antes de entrar.';
+        erroEl.classList.remove('hidden');
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Conectando...';
+
       try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
         await firebase.auth().signInWithEmailAndPassword(email, senha);
         document.getElementById('inp-login-senha').value = '';
         fecharModalSync();
@@ -536,10 +489,14 @@
       } catch (err) {
         console.error(err);
         if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-          mostrarAviso('E-mail ou senha incorretos. Verifique a senha cadastrada no Firebase Authentication.');
+          erroEl.textContent = 'E-mail ou senha incorretos. Confira a senha cadastrada no Firebase.';
         } else {
-          mostrarAviso('Erro ao entrar: ' + err.message);
+          erroEl.textContent = 'Erro ao entrar: ' + err.message;
         }
+        erroEl.classList.remove('hidden');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = '☁️ Entrar e Sincronizar Agora';
       }
     }
 
@@ -551,38 +508,18 @@
       mostrarAviso('Desconectado deste aparelho.');
     }
 
-    function enviarLinkConfigWhatsApp() {
-      const cfg = obterFirebaseConfigAtiva();
-      if (!cfg) {
-        mostrarAviso('Primeiro salve as chaves do firebase-config.js no Passo 1.');
-        return;
-      }
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+    function enviarLinkWhatsAppFilho() {
       const baseUrl = window.location.origin + window.location.pathname;
-      const link = `${baseUrl}#cfg=${encoded}`;
       const texto = encodeURIComponent(
-        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\n\nAbra este link no seu celular, escolha o seu e-mail do IFMS e digite sua senha para acompanhar notas e provas em tempo real:\n\n${link}`
+        `📚 *EstudoEmDia — Mãe & Filho (IFMS • 24 pts Semestral)*\n\nAbra o link abaixo no seu celular, toque em *Entrar / Tempo Real*, selecione o seu e-mail do IFMS e digite sua senha para acompanharmos tudo juntos:\n\n${baseUrl}`
       );
       window.open(`https://wa.me/?text=${texto}`, '_blank');
     }
 
     function atualizarInterfaceModalSync() {
-      const cfg = obterFirebaseConfigAtiva();
-      const titleEl = document.getElementById('modal-cloud-title');
-      const descEl = document.getElementById('modal-cloud-desc');
       const boxLogado = document.getElementById('box-usuario-logado');
       const formLogin = document.getElementById('form-login-familia');
       const emailLogadoEl = document.getElementById('email-usuario-logado');
-
-      if (cfg && cfg.projectId) {
-        titleEl.textContent = `✅ Projeto Firebase Salvo (${cfg.projectId})`;
-        descEl.textContent = usuarioAtual
-          ? 'Sincronização em tempo real ativa entre mãe e filho.'
-          : 'Agora entre com o e-mail e a senha cadastrados no Firebase abaixo.';
-      } else {
-        titleEl.textContent = '⚠️ Passo 1 Pendente';
-        descEl.textContent = 'Cole abaixo o conteúdo do seu arquivo firebase-config.js do GitHub.';
-      }
 
       if (usuarioAtual) {
         boxLogado.classList.remove('hidden');
@@ -636,10 +573,12 @@
       document.getElementById('feedback-banner').classList.add('hidden');
     }
 
+    // Cálculo IFMS: Semestral 24,0 pontos (4 notas de 0 a 10, média 6,0) ou 12,0 pontos (2 notas)
     function calcularStatusIFMS(materia) {
-      const isAnual = materia.regime === 'anual';
-      const totalEtapas = isAnual ? 4 : 2;
-      const metaPontos = isAnual ? 24.0 : 12.0;
+      const isDuasNotas = materia.regime === 'semestral_12';
+      const totalEtapas = isDuasNotas ? 2 : 4;
+      const metaPontos = isDuasNotas ? 12.0 : 24.0;
+
       const notasValidas = (materia.notas || [])
         .slice(0, totalEtapas)
         .map((n) => (n === '' || n === null || n === undefined ? null : parseFloat(String(n).replace(',', '.'))))
@@ -654,14 +593,14 @@
       const progressoPercent = Math.min(100, Math.round((soma / metaPontos) * 100));
 
       let status = {
-        label: `Meta: ${metaPontos.toFixed(1).replace('.', ',')} pts`,
+        label: `Meta Semestre: ${metaPontos.toFixed(1).replace('.', ',')} pts`,
         cor: 'bg-slate-100 text-slate-700 border-slate-300',
         tipo: 'neutro',
       };
 
       if (soma >= metaPontos) {
         status = {
-          label: etapasRestantes > 0 ? 'Aprovado por Pontos!' : 'Aprovado (Média ≥ 6,0)',
+          label: etapasRestantes > 0 ? 'Fechou 24 pts! (Aprovado)' : 'Aprovado no Semestre (≥ 6,0)',
           cor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
           tipo: 'aprovado',
         };
@@ -756,7 +695,7 @@
         id: 'mat-' + Date.now(),
         nome,
         regime,
-        notas: Array(regime === 'anual' ? 4 : 2).fill(''),
+        notas: Array(regime === 'semestral_12' ? 2 : 4).fill(''),
         corIndex: dados.materias.length % CORES_MATERIAS.length,
       });
       salvarDados();
@@ -777,9 +716,9 @@
     function alternarRegime(matId) {
       const mat = dados.materias.find((m) => m.id === matId);
       if (!mat) return;
-      mat.regime = mat.regime === 'anual' ? 'semestral' : 'anual';
+      mat.regime = mat.regime === 'semestral_12' ? 'semestral_24' : 'semestral_12';
       mat.notas =
-        mat.regime === 'anual'
+        mat.regime === 'semestral_24'
           ? [mat.notas[0] || '', mat.notas[1] || '', '', '']
           : [mat.notas[0] || '', mat.notas[1] || ''];
       salvarDados();
@@ -880,6 +819,7 @@
 
     function abrirModalSync() {
       atualizarInterfaceModalSync();
+      document.getElementById('login-erro-msg').classList.add('hidden');
       document.getElementById('modal-sync').classList.remove('hidden');
     }
 
@@ -927,7 +867,7 @@
             </div>
 
             <div onclick="mudarAba('notas')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
-              <p class="text-xs font-medium text-slate-500">Boletim IFMS</p>
+              <p class="text-xs font-medium text-slate-500">Boletim Semestral (24 pts)</p>
               <p class="text-2xl font-bold text-slate-800 mt-1">${dados.materias.length} matérias</p>
               <p class="text-xs mt-1 font-medium text-emerald-700">
                 ${materiasAlerta.length > 0 ? `${materiasAlerta.length} precisam de atenção` : 'Todas no ritmo da média 6,0'}
@@ -953,7 +893,7 @@
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="font-bold text-slate-800 text-base">⏳ Próximas Provas &amp; Trabalhos</h2>
-                <button onclick="mudarAba('provas')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver tudo / Adicionar →</button>
+                <button type="button" onclick="mudarAba('provas')" class="text-xs font-semibold text-emerald-700 hover:underline">Ver tudo / Adicionar →</button>
               </div>
               ${
                 pendentes.length === 0
@@ -1000,8 +940,8 @@
 
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center justify-between mb-4">
-                <h2 class="font-bold text-slate-800 text-base">🎓 Situação no IFMS (Média 6,0)</h2>
-                <button onclick="mudarAba('notas')" class="text-xs font-semibold text-emerald-700 hover:underline">Lançar notas →</button>
+                <h2 class="font-bold text-slate-800 text-base">🎓 Situação no Semestre (Meta 24,0 pts)</h2>
+                <button type="button" onclick="mudarAba('notas')" class="text-xs font-semibold text-emerald-700 hover:underline">Lançar notas →</button>
               </div>
               <div class="space-y-3">
                 ${analiseMaterias
@@ -1037,14 +977,14 @@
         container.innerHTML = `
           <form onsubmit="adicionarMateria(event)" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[200px]">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nova Disciplina do IFMS</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nova Disciplina do Semestre (IFMS)</label>
               <input id="inp-mat-nome" type="text" placeholder="Ex: Química, Banco de Dados, História..." required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600" />
             </div>
-            <div class="w-full sm:w-56">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Regime da Disciplina</label>
+            <div class="w-full sm:w-64">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pontuação Semestral</label>
               <select id="inp-mat-regime" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-emerald-600">
-                <option value="anual">Anual (4 Bimestres = 24,0 pts)</option>
-                <option value="semestral">Semestral (2 Etapas = 12,0 pts)</option>
+                <option value="semestral_24">Semestral (4 Notas = 24,0 pts)</option>
+                <option value="semestral_12">Semestral (2 Notas = 12,0 pts)</option>
               </select>
             </div>
             <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition">+ Adicionar Matéria</button>
@@ -1055,7 +995,8 @@
               .map((m) => {
                 const calc = calcularStatusIFMS(m);
                 const cor = CORES_MATERIAS[m.corIndex % CORES_MATERIAS.length];
-                const labelsEtapas = m.regime === 'anual' ? ['1º Bim', '2º Bim', '3º Bim', '4º Bim'] : ['1ª Etapa', '2ª Etapa'];
+                const isDuas = m.regime === 'semestral_12';
+                const labelsEtapas = isDuas ? ['1ª Av.', '2ª Av.'] : ['1ª Av.', '2ª Av.', '3ª Av.', '4ª Av.'];
                 const barCor = calc.status.tipo === 'exame' ? 'bg-rose-500' : calc.status.tipo === 'atencao' ? 'bg-amber-500' : 'bg-emerald-600';
 
                 return `
@@ -1065,16 +1006,16 @@
                         <div>
                           <div class="flex items-center gap-2">
                             <span class="text-xs font-bold px-2.5 py-0.5 rounded-md ${cor.bg} ${cor.text}">
-                              ${m.regime === 'anual' ? 'Anual (24 pts)' : 'Semestral (12 pts)'}
+                              ${isDuas ? 'Semestral (12,0 pts)' : 'Semestral (24,0 pts)'}
                             </span>
-                            <button type="button" onclick="alternarRegime('${m.id}')" class="text-[11px] text-slate-400 hover:text-emerald-700 underline">Trocar regime</button>
+                            <button type="button" onclick="alternarRegime('${m.id}')" class="text-[11px] text-slate-400 hover:text-emerald-700 underline">2 ou 4 notas</button>
                           </div>
                           <h3 class="text-lg font-bold text-slate-800 mt-1.5">${escapeHTML(m.nome)}</h3>
                         </div>
-                        <button onclick="removerMateria('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Remover</button>
+                        <button type="button" onclick="removerMateria('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Remover</button>
                       </div>
 
-                      <div class="grid ${m.regime === 'anual' ? 'grid-cols-4' : 'grid-cols-2'} gap-2.5 mt-4">
+                      <div class="grid ${isDuas ? 'grid-cols-2' : 'grid-cols-4'} gap-2.5 mt-4">
                         ${labelsEtapas
                           .map(
                             (label, idx) => `
@@ -1109,19 +1050,19 @@
 
                       <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl text-xs">
                         <div>
-                          <span class="text-slate-500 block">Pontos Acumulados</span>
+                          <span class="text-slate-500 block">Pontos no Semestre</span>
                           <strong class="text-sm text-slate-800">${calc.soma.toFixed(1).replace('.', ',')} / ${calc.metaPontos.toFixed(1).replace('.', ',')} pts</strong>
                         </div>
                         <div>
                           <span class="text-slate-500 block">Quanto Falta para Fechar</span>
                           ${
                             calc.faltaPontos <= 0
-                              ? `<strong class="text-sm text-emerald-700">0,0 pts (Concluído!)</strong>`
+                              ? `<strong class="text-sm text-emerald-700">0,0 pts (Fechou!)</strong>`
                               : `<strong class="text-sm text-slate-800">
                                   ${calc.faltaPontos.toFixed(1).replace('.', ',')} pts
                                   ${
                                     calc.etapasRestantes > 0
-                                      ? `<span class="block text-[11px] font-normal text-slate-500">(${calc.mediaNecessaria.toFixed(1).replace('.', ',')} por etapa restante)</span>`
+                                      ? `<span class="block text-[11px] font-normal text-slate-500">(${calc.mediaNecessaria.toFixed(1).replace('.', ',')} por avaliação restante)</span>`
                                       : ''
                                   }
                                 </strong>`
@@ -1177,7 +1118,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Título / Conteúdo da Avaliação</label>
-                <input id="inp-av-titulo" type="text" placeholder="Ex: Avaliação Bimestral 2 - Capítulos 4 e 5" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                <input id="inp-av-titulo" type="text" placeholder="Ex: Avaliação 2 - Capítulos 4 e 5" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Observações (sem senhas)</label>
@@ -1198,7 +1139,7 @@
             ]
               .map(
                 (f) => `
-              <button onclick="setFiltroAv('${f.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+              <button type="button" onclick="setFiltroAv('${f.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                   filtroAv === f.id ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                 }">
                 ${f.label}
@@ -1237,7 +1178,7 @@
                           </div>
                           <div class="flex items-center gap-2">
                             <a href="${gerarLinkGoogleAgenda(av)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">🔔 Salvar no Google Agenda</a>
-                            <button onclick="removerAvaliacao('${av.id}')" class="px-2.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">Excluir</button>
+                            <button type="button" onclick="removerAvaliacao('${av.id}')" class="px-2.5 py-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">Excluir</button>
                           </div>
                         </div>
                       `;
@@ -1305,7 +1246,7 @@
                                 <p class="font-semibold text-sm text-slate-800">${escapeHTML(aula.materia)}</p>
                                 <p class="text-xs text-slate-500">${escapeHTML(aula.sala)}</p>
                               </div>
-                              <button onclick="removerHorario('${aula.id}')" class="text-xs text-slate-400 hover:text-rose-600 p-1">✕</button>
+                              <button type="button" onclick="removerHorario('${aula.id}')" class="text-xs text-slate-400 hover:text-rose-600 p-1">✕</button>
                             </div>
                           `
                             )
@@ -1379,7 +1320,7 @@
                         <p class="text-sm font-medium mt-1 ${item.concluido ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(item.topico)}</p>
                       </div>
                     </label>
-                    <button onclick="removerConteudo('${item.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Excluir</button>
+                    <button type="button" onclick="removerConteudo('${item.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Excluir</button>
                   </div>
                 `;
               })
@@ -1390,7 +1331,6 @@
     }
 
     // Inicialização
-    processarLinkConfig();
     render();
     iniciarFirebase();
   </script>
