@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderno de Estudos</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4e46"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--fundo:#eef3f1;--papel:#fff;--tinta:#17302b;--verde:#1f4e46;--marca:#ffd84d}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--fundo);color:var(--tinta)}
+header{background:var(--verde);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.25rem;margin:0}main{max-width:620px;margin:auto;padding:16px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+button{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--verde);color:#fff}
+nav button{background:var(--papel);color:var(--tinta);white-space:nowrap}
+nav button.on{background:var(--marca);font-weight:700}
+input,select,textarea{font:inherit;width:100%;padding:10px;margin:4px 0 10px;border:1px solid #b9cbc6;border-radius:8px;background:#fff}
+form,.item,#resumo{background:var(--papel);border-radius:10px;padding:14px;margin:10px 0}
+.item{display:flex;justify-content:space-between;gap:10px}.item.perto{border-left:6px solid var(--marca)}
+.item small{display:block}.item button{background:none;color:#a33;align-self:start}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Caderno de Estudos</h1><div id="topo" hidden><button id="avisar">Ativar avisos</button> <button id="sair">Sair</button></div></header>
+<main>
+<form id="login" hidden><label>E-mail<input id="email" type="email" required></label>
+<label>Senha<input id="senha" type="password" required></label><button>Entrar</button><p id="erro"></p></form>
+<section id="app" hidden><nav id="abas"></nav><div id="resumo" hidden></div><form id="novo"></form><div id="lista"></div></section>
+</main>
+<script src="firebase-config.js"></script><script type="module" src="app.js"></script>
+</body></html>

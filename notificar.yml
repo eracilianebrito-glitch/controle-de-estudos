@@ -1,0 +1,17 @@
+name: Avisos de prova
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 18h em Mato Grosso do Sul (22h UTC)
+  workflow_dispatch:
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin@12
+      - run: node notificar.js
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}

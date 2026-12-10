@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // TROQUE pelos e-mails de vocês (em letras minúsculas)
+    function familia() {
+      return request.auth != null && request.auth.token.email in ['pai@exemplo.com', 'filho@exemplo.com'];
+    }
+    match /itens/{id}  { allow read, write: if familia(); }
+    match /tokens/{id} { allow read, write: if familia(); }
+  }
+}
