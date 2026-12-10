@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EstudoEmDia — Mãe &amp; Filho (IFMS • Média 6,0)</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#065f46" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase SDK (Compat) para sincronização em tempo real -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 font-sans pb-16">
 
@@ -25,21 +29,31 @@
               IFMS • Média 6,0
             </span>
           </div>
-          <p class="text-xs text-emerald-100 flex items-center gap-2 mt-0.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-            <span id="status-sync">Salvo e atualizado</span> • Família: <strong id="header-family-code">IFMS-0000</strong>
+          <p class="text-xs text-emerald-100 flex flex-wrap items-center gap-2 mt-0.5">
+            <span id="dot-sync" class="inline-block w-2 h-2 rounded-full bg-amber-300"></span>
+            <span id="status-sync">Modo local (clique em Sincronizar)</span>
+            <span>• Família: <strong id="header-family-code">IFMS-0000</strong></span>
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          onclick="baixarAplicativo()"
+          id="btn-instalar"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-emerald-950 hover:bg-amber-300 shadow-sm transition flex items-center gap-1.5"
+        >
+          <span>📲</span>
+          <span id="texto-instalar">Baixar App</span>
+        </button>
+
         <button
           onclick="ativarNotificacoes()"
           id="btn-notif"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 transition flex items-center gap-1.5"
         >
           <span>🔔</span>
-          <span id="texto-notif">Ativar Alertas</span>
+          <span id="texto-notif">Alertas</span>
         </button>
 
         <button
@@ -47,7 +61,7 @@
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 hover:bg-emerald-50 shadow-sm transition flex items-center gap-1.5"
         >
           <span>🔄</span>
-          <span>Sincronizar Mãe &amp; Filho</span>
+          <span>Tempo Real</span>
         </button>
       </div>
     </div>
@@ -84,68 +98,132 @@
   <div class="max-w-5xl mx-auto px-4 mt-4">
     <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <span>
-        🔒 <strong>Privacidade:</strong> Este painel não solicita nem armazena senhas. Evite anotar a senha do portal SUAP/IFMS nas observações.
+        🔒 <strong>Sem senhas:</strong> Vocês não precisam criar login nem salvar senhas aqui. Nunca anote a senha do SUAP/IFMS nas observações.
       </span>
-      <span class="text-emerald-700 font-medium">Meta IFMS: 6,0 por etapa (24,0 anual / 12,0 semestral)</span>
+      <span class="text-emerald-700 font-medium">Meta IFMS: 6,0 (24,0 anual / 12,0 semestral)</span>
     </div>
   </div>
 
   <!-- Conteúdo Principal -->
   <main id="app-content" class="max-w-5xl mx-auto px-4 mt-5 space-y-6"></main>
 
-  <!-- Modal Sincronizar Mãe & Filho -->
-  <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-5">
+  <!-- Modal Tempo Real Mãe & Filho (Firebase) -->
+  <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 my-8">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-800">🔄 Sincronizar Celular Mãe &amp; Filho</h2>
+        <h2 class="text-lg font-bold text-slate-800">🔄 Sincronização em Tempo Real</h2>
         <button onclick="fecharModalSync()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-1">
-        <p class="font-bold text-sm">Código da Família: <span id="modal-family-code">IFMS-0000</span></p>
-        <p>
-          Nenhum dado exige senha. Para transferir todas as notas do IFMS, provas e horários do seu celular para o celular do seu filho (ou vice-versa), copie o código abaixo e envie pelo WhatsApp.
+      <div id="box-status-nuvem" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
+        <p class="font-bold text-slate-800" id="modal-cloud-title">Status da Nuvem: Desconectado</p>
+        <p class="text-slate-600" id="modal-cloud-desc">
+          Cole abaixo o conteúdo do seu arquivo <strong>firebase-config.js</strong> do GitHub para ativar a atualização automática entre os dois celulares.
         </p>
       </div>
 
-      <div class="space-y-2.5">
-        <p class="text-xs font-bold text-slate-700 uppercase">1. Enviar dados deste celular:</p>
-        <div class="flex flex-wrap gap-2">
+      <!-- Passo A: Conectar Firebase -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700 uppercase">1. Configurar Nuvem (cole seu firebase-config.js):</label>
+        <textarea
+          id="input-fb-config"
+          rows="4"
+          placeholder='Cole aqui o texto do seu arquivo firebase-config.js (ex: const firebaseConfig = { apiKey: "...", projectId: "..." };)'
+          class="w-full p-2.5 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
+        ></textarea>
+        <div class="flex gap-2">
           <button
-            onclick="copiarPacoteSync()"
-            class="flex-1 py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
+            onclick="salvarConfigFirebase()"
+            class="flex-1 py-2 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition"
           >
-            📋 Copiar Código de Transferência
+            ☁️ Conectar Tempo Real
           </button>
           <button
-            onclick="enviarWhatsAppSync()"
-            class="py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition"
+            onclick="desconectarFirebase()"
+            class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition"
           >
-            💬 Resumo no WhatsApp
+            Limpar
           </button>
         </div>
       </div>
 
+      <!-- Passo B: Código da Família & Link Mágico para o Filho -->
       <div class="space-y-2.5 pt-3 border-t border-slate-200">
-        <p class="text-xs font-bold text-slate-700 uppercase">2. Receber dados do outro celular:</p>
-        <textarea
-          id="input-codigo-importar"
-          rows="3"
-          placeholder="Cole aqui o código de transferência enviado pelo outro celular..."
-          class="w-full p-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600"
-        ></textarea>
+        <label class="block text-xs font-bold text-slate-700 uppercase">2. Conectar o Celular do Filho (Link Mágico):</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="input-family-code"
+            type="text"
+            class="flex-1 px-3 py-2 text-xs font-bold uppercase border border-slate-300 rounded-xl"
+            placeholder="IFMS-XXXX"
+          />
+          <button
+            onclick="alterarCodigoFamilia()"
+            class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl"
+          >
+            Usar Código
+          </button>
+        </div>
+
         <button
-          onclick="importarPacoteSync()"
-          class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition"
+          onclick="enviarLinkMagicoWhatsApp()"
+          class="w-full py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2"
         >
-          📥 Atualizar Dados Neste Aparelho
+          <span>💬</span>
+          <span>Enviar Link Mágico no WhatsApp do Meu Filho</span>
         </button>
+        <p class="text-[11px] text-slate-500">
+          Ao tocar no link enviado no WhatsApp, o celular do seu filho já abre conectado na mesma família em tempo real, sem precisar configurar nada.
+        </p>
       </div>
     </div>
   </div>
 
+  <!-- Modal Instruções de Instalação (Baixar App) -->
+  <div id="modal-instalar" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-800">📲 Baixar App no Celular</h2>
+        <button onclick="fecharModalInstalar()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Você pode instalar o <strong>EstudoEmDia</strong> como um aplicativo normal na tela inicial do celular (sem ocupar memória da loja):
+      </p>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
+        <p class="font-bold">🤖 No Android (Chrome):</p>
+        <p>1. Toque nos <strong>três pontinhos (⋮)</strong> no canto superior direito do navegador.</p>
+        <p>2. Toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.</p>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-800 space-y-1.5">
+        <p class="font-bold">🍎 No iPhone (Safari):</p>
+        <p>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima na barra inferior).</p>
+        <p>2. Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</p>
+      </div>
+      <button onclick="fecharModalInstalar()" class="w-full py-2.5 bg-emerald-700 text-white text-xs font-bold rounded-xl">
+        Entendi
+      </button>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'estudo_em_dia_ifms_mae_filho_html_v1';
+    // =========================================================================
+    // OPCIONAL: Se quiser deixar seu Firebase fixo no código, cole os campos
+    // do seu firebase-config.js dentro das chaves abaixo:
+    // =========================================================================
+    const FIREBASE_CONFIG_FIXO = null;
+    /* Exemplo:
+    const FIREBASE_CONFIG_FIXO = {
+      apiKey: "SUA_API_KEY",
+      authDomain: "seu-projeto.firebaseapp.com",
+      projectId: "seu-projeto",
+      storageBucket: "seu-projeto.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+    */
+
+    const STORAGE_KEY = 'estudo_em_dia_ifms_realtime_v2';
+    const FB_CONFIG_KEY = 'estudo_em_dia_fb_config_v2';
 
     const DIAS_SEMANA = [
       { id: 'seg', nome: 'Segunda-feira', curto: 'Seg', dayIndex: 1 },
@@ -234,25 +312,241 @@
     let abaAtiva = 'resumo';
     let filtroAv = 'pendentes';
     let feedbackTimer = null;
+    let db = null;
+    let unsubscribeSnapshot = null;
+    let nuvemConectada = false;
+    let deferredPrompt = null;
+
+    // Registrar Service Worker para permitir "Baixar App" (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Capturar evento de instalação PWA no Android / Chrome / Edge
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btnText = document.getElementById('texto-instalar');
+      if (btnText) btnText.textContent = 'Baixar App';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btnText = document.getElementById('texto-instalar');
+      if (btnText) btnText.textContent = 'App Instalado';
+      mostrarAviso('Aplicativo instalado na tela inicial com sucesso!');
+    });
+
+    function baixarAplicativo() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            mostrarAviso('Instalando aplicativo no seu aparelho...');
+          }
+          deferredPrompt = null;
+        });
+      } else {
+        document.getElementById('modal-instalar').classList.remove('hidden');
+      }
+    }
+
+    function fecharModalInstalar() {
+      document.getElementById('modal-instalar').classList.add('hidden');
+    }
+
+    // Verificar se abriu via Link Mágico do WhatsApp (#connect=...)
+    function processarLinkMagico() {
+      try {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#connect=')) {
+          const encoded = hash.replace('#connect=', '');
+          const payload = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (payload.fbConfig) {
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(payload.fbConfig));
+          }
+          if (payload.familyCode) {
+            dados.familyCode = payload.familyCode;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+          }
+          window.history.replaceState(null, '', window.location.pathname);
+          setTimeout(() => mostrarAviso(`Conectado à família ${payload.familyCode} em tempo real!`), 600);
+        }
+      } catch (e) {
+        console.error('Erro ao ler link mágico:', e);
+      }
+    }
 
     function carregarDados() {
       try {
         const salvo = localStorage.getItem(STORAGE_KEY);
         if (salvo) return JSON.parse(salvo);
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) {}
       return JSON.parse(JSON.stringify(DADOS_INICIAIS));
+    }
+
+    function obterFirebaseConfigAtiva() {
+      if (FIREBASE_CONFIG_FIXO && FIREBASE_CONFIG_FIXO.apiKey) return FIREBASE_CONFIG_FIXO;
+      try {
+        const salvo = localStorage.getItem(FB_CONFIG_KEY);
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {}
+      return null;
+    }
+
+    function atualizarStatusNuvemUI(conectado, mensagem) {
+      nuvemConectada = conectado;
+      const dot = document.getElementById('dot-sync');
+      const txt = document.getElementById('status-sync');
+      if (conectado) {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse';
+        txt.textContent = mensagem || 'Tempo real ativo (Nuvem)';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-300';
+        txt.textContent = mensagem || 'Modo local (clique em Tempo Real)';
+      }
+    }
+
+    async function iniciarFirebaseTempoReal() {
+      const cfg = obterFirebaseConfigAtiva();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        atualizarStatusNuvemUI(false, 'Modo local (clique em Tempo Real)');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.firestore();
+
+        // Tenta login anônimo silencioso caso as regras do Firestore exijam autenticação
+        try {
+          await firebase.auth().signInAnonymously();
+        } catch (authErr) {
+          // Segue normalmente se autenticação anônima não estiver habilitada
+        }
+
+        conectarSalaFamilia(dados.familyCode);
+      } catch (err) {
+        console.error('Erro Firebase:', err);
+        atualizarStatusNuvemUI(false, 'Erro na config do Firebase');
+      }
+    }
+
+    function conectarSalaFamilia(codigo) {
+      if (!db || !codigo) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      const docRef = db.collection('estudo_em_dia_familias').doc(codigo);
+      atualizarStatusNuvemUI(true, 'Conectando à nuvem...');
+
+      unsubscribeSnapshot = docRef.onSnapshot(
+        (doc) => {
+          atualizarStatusNuvemUI(true, 'Tempo real ativo');
+          if (doc.exists) {
+            const remoto = doc.data();
+            if (remoto && remoto.updatedAt && remoto.updatedAt !== dados.updatedAt) {
+              dados = remoto;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+              render();
+            }
+          } else {
+            // Cria o registro inicial na nuvem para esta família
+            docRef.set(dados).catch((e) => console.error(e));
+          }
+        },
+        (error) => {
+          console.error('Erro onSnapshot:', error);
+          atualizarStatusNuvemUI(false, 'Verifique regras do Firestore');
+          mostrarAviso('Aviso: Libere leitura/escrita no Firestore Rules ou ative Login Anônimo no Firebase.');
+        }
+      );
+    }
+
+    function extrairFirebaseConfig(texto) {
+      const campos = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const resultado = {};
+      for (const campo of campos) {
+        const regex = new RegExp(`["']?${campo}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = texto.match(regex);
+        if (match && match[1]) {
+          resultado[campo] = match[1].trim();
+        }
+      }
+      return resultado.apiKey && resultado.projectId ? resultado : null;
+    }
+
+    function salvarConfigFirebase() {
+      const raw = document.getElementById('input-fb-config').value.trim();
+      const parsed = extrairFirebaseConfig(raw);
+      if (!parsed) {
+        mostrarAviso('Não encontrei apiKey e projectId. Cole o texto completo do firebase-config.js.');
+        return;
+      }
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+      document.getElementById('input-fb-config').value = '';
+      iniciarFirebaseTempoReal();
+      fecharModalSync();
+      mostrarAviso('Firebase conectado! Agora tudo sincroniza em tempo real.');
+    }
+
+    function desconectarFirebase() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      atualizarStatusNuvemUI(false, 'Modo local (clique em Tempo Real)');
+      mostrarAviso('Configuração da nuvem removida deste aparelho.');
+    }
+
+    function alterarCodigoFamilia() {
+      const novoCod = document.getElementById('input-family-code').value.trim().toUpperCase();
+      if (!novoCod) return;
+      dados.familyCode = novoCod;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+      render();
+      if (db) {
+        conectarSalaFamilia(novoCod);
+        mostrarAviso(`Conectado à família ${novoCod}!`);
+      } else {
+        mostrarAviso(`Código alterado para ${novoCod}. Conecte o Firebase no passo 1 para sincronizar.`);
+      }
+    }
+
+    function enviarLinkMagicoWhatsApp() {
+      const cfg = obterFirebaseConfigAtiva();
+      const payload = {
+        familyCode: dados.familyCode,
+        fbConfig: cfg,
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const linkMagico = `${baseUrl}#connect=${encoded}`;
+
+      const texto = encodeURIComponent(
+        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\n\nClique no link abaixo para abrir nosso controle de notas e provas já conectado em tempo real:\n\n${linkMagico}`
+      );
+      window.open(`https://wa.me/?text=${texto}`, '_blank');
     }
 
     function salvarDados(reRender = true) {
       dados.updatedAt = new Date().toISOString();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
-        document.getElementById('status-sync').textContent = 'Salvo e atualizado';
-      } catch (e) {
-        document.getElementById('status-sync').textContent = 'Erro ao salvar';
+      } catch (e) {}
+
+      if (db && nuvemConectada) {
+        document.getElementById('status-sync').textContent = 'Salvando na nuvem...';
+        db.collection('estudo_em_dia_familias')
+          .doc(dados.familyCode)
+          .set(dados)
+          .then(() => {
+            document.getElementById('status-sync').textContent = 'Tempo real ativo';
+          })
+          .catch((e) => console.error('Erro ao enviar para nuvem:', e));
       }
+
       if (reRender) render();
     }
 
@@ -271,7 +565,7 @@
       document.getElementById('feedback-texto').textContent = texto;
       banner.classList.remove('hidden');
       if (feedbackTimer) clearTimeout(feedbackTimer);
-      feedbackTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
+      feedbackTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
     }
 
     function fecharAviso() {
@@ -354,10 +648,9 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${datesParam}&details=${details}`;
     }
 
-    // Notificações
     async function ativarNotificacoes() {
       if (typeof Notification === 'undefined') {
-        mostrarAviso('Este navegador não suporta alertas nativos. Use o botão Google Agenda.');
+        mostrarAviso('Use o botão "+ Agenda" nas provas para receber alertas garantidos no celular.');
         return;
       }
       const perm = await Notification.requestPermission();
@@ -368,11 +661,11 @@
           body:
             proximas.length > 0
               ? `Atenção! Vocês têm ${proximas.length} avaliação(ões) nos próximos 2 dias.`
-              : 'Alertas ativados! Avisaremos quando provas e trabalhos estiverem chegando.',
+              : 'Alertas ativados!',
         });
-        mostrarAviso('Alertas ativados no navegador!');
+        mostrarAviso('Alertas ativados!');
       } else {
-        mostrarAviso('Permissão negada no navegador. Você ainda pode usar o Google Agenda!');
+        mostrarAviso('Permissão negada no navegador. Use o botão Google Agenda nas provas!');
       }
     }
 
@@ -381,17 +674,15 @@
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         el.textContent = 'Alertas Ativos';
       } else {
-        el.textContent = 'Ativar Alertas';
+        el.textContent = 'Alertas';
       }
     }
 
-    // Navegação
     function mudarAba(novaAba) {
       abaAtiva = novaAba;
       render();
     }
 
-    // Ações Boletim IFMS
     function adicionarMateria(e) {
       e.preventDefault();
       const nome = document.getElementById('inp-mat-nome').value.trim();
@@ -405,7 +696,7 @@
         corIndex: dados.materias.length % CORES_MATERIAS.length,
       });
       salvarDados();
-      mostrarAviso(`Disciplina "${nome}" adicionada ao Boletim IFMS!`);
+      mostrarAviso(`Disciplina "${nome}" adicionada!`);
     }
 
     function atualizarNota(matId, idx, valor) {
@@ -435,7 +726,6 @@
       salvarDados();
     }
 
-    // Ações Provas & Trabalhos
     function adicionarAvaliacao(e) {
       e.preventDefault();
       const materia = document.getElementById('inp-av-materia').value || 'Geral';
@@ -458,7 +748,7 @@
       });
       dados.avaliacoes.sort((a, b) => a.data.localeCompare(b.data));
       salvarDados();
-      mostrarAviso('Avaliação salva na agenda Mãe & Filho!');
+      mostrarAviso('Avaliação salva e sincronizada!');
     }
 
     function toggleAvaliacao(id) {
@@ -479,7 +769,6 @@
       render();
     }
 
-    // Ações Horários
     function adicionarHorario(e) {
       e.preventDefault();
       const dia = document.getElementById('inp-hor-dia').value;
@@ -492,7 +781,7 @@
       dados.horarios.push({ id: 'hor-' + Date.now(), dia, inicio, fim, materia, sala });
       dados.horarios.sort((a, b) => a.inicio.localeCompare(b.inicio));
       salvarDados();
-      mostrarAviso('Aula adicionada à grade semanal!');
+      mostrarAviso('Aula adicionada!');
     }
 
     function removerHorario(id) {
@@ -500,7 +789,6 @@
       salvarDados();
     }
 
-    // Ações Conteúdos
     function adicionarConteudo(e) {
       e.preventDefault();
       const materia = document.getElementById('inp-cont-materia').value || 'Geral';
@@ -510,7 +798,7 @@
 
       dados.conteudos.unshift({ id: 'cont-' + Date.now(), materia, topico, prioridade, concluido: false });
       salvarDados();
-      mostrarAviso('Conteúdo de estudo adicionado!');
+      mostrarAviso('Conteúdo adicionado!');
     }
 
     function toggleConteudo(id) {
@@ -526,9 +814,18 @@
       salvarDados();
     }
 
-    // Modal Sincronizar Mãe & Filho
     function abrirModalSync() {
-      document.getElementById('modal-family-code').textContent = dados.familyCode;
+      document.getElementById('input-family-code').value = dados.familyCode;
+      const cfg = obterFirebaseConfigAtiva();
+      const titleEl = document.getElementById('modal-cloud-title');
+      const descEl = document.getElementById('modal-cloud-desc');
+      if (cfg && cfg.projectId) {
+        titleEl.textContent = `✅ Nuvem Conectada (Projeto: ${cfg.projectId})`;
+        descEl.textContent = 'Qualquer alteração feita neste celular aparece na hora no celular do seu filho.';
+      } else {
+        titleEl.textContent = '⚠️ Nuvem Ainda Não Conectada';
+        descEl.textContent = 'Cole abaixo o texto do seu arquivo firebase-config.js do GitHub para ativar o tempo real.';
+      }
       document.getElementById('modal-sync').classList.remove('hidden');
     }
 
@@ -536,49 +833,6 @@
       document.getElementById('modal-sync').classList.add('hidden');
     }
 
-    function copiarPacoteSync() {
-      const pacote = btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(pacote);
-        mostrarAviso('Código completo copiado! Cole no outro celular em "Sincronizar Mãe & Filho".');
-      } else {
-        mostrarAviso('Copie manualmente o texto gerado.');
-      }
-    }
-
-    function enviarWhatsAppSync() {
-      const pendentes = dados.avaliacoes.filter((a) => !a.concluida);
-      const resumoProvas = pendentes
-        .slice(0, 3)
-        .map((p) => `• ${formatarDataBR(p.data)} - ${p.materia} (${p.titulo})`)
-        .join('\n');
-      const texto = encodeURIComponent(
-        `📚 *EstudoEmDia — Mãe & Filho (IFMS)*\nFamília: *${dados.familyCode}*\n\n*Próximas Avaliações:*\n${
-          resumoProvas || 'Nenhuma avaliação pendente!'
-        }\n\nPara atualizar os dados no seu celular, copie o código de sincronização no app.`
-      );
-      window.open(`https://wa.me/?text=${texto}`, '_blank');
-    }
-
-    function importarPacoteSync() {
-      try {
-        const raw = document.getElementById('input-codigo-importar').value.trim().replace(/^.*#sync=/, '');
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (!decoded || !Array.isArray(decoded.materias)) {
-          mostrarAviso('Código inválido. Verifique se copiou o texto inteiro.');
-          return;
-        }
-        dados = decoded;
-        document.getElementById('input-codigo-importar').value = '';
-        salvarDados();
-        fecharModalSync();
-        mostrarAviso('Dados sincronizados com sucesso entre os aparelhos!');
-      } catch (e) {
-        mostrarAviso('Não foi possível ler esse código. Tente copiar novamente.');
-      }
-    }
-
-    // Renderização das Abas
     function render() {
       document.getElementById('header-family-code').textContent = dados.familyCode;
       atualizarBotaoNotif();
@@ -1082,7 +1336,10 @@
       }
     }
 
+    // Inicialização
+    processarLinkMagico();
     render();
+    iniciarFirebaseTempoReal();
   </script>
 </body>
 </html>
